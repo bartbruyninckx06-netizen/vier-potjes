@@ -11,6 +11,6 @@ test('vernieuwen toont de volgende drie en begint daarna opnieuw', () => {
   assert.deepEqual(suggestions(SUGGESTIONS.map(name => ({name})), 0), []);
 });
 test('elke suggestie heeft een eigen icoon', () => {
-  assert.ok(SUGGESTIONS.length >= 12);
+  assert.ok(SUGGESTIONS.length >= 30);
   for (const name of SUGGESTIONS) assert.notEqual(potIcon({id: 'x', name}), 'coin', name);
 });

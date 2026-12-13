@@ -27,10 +27,28 @@ export const ICONS = {
   phone: {label: 'Telefoon', path: 'M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1M11 18h2'},
   paw: {label: 'Huisdier', path: 'M6 12.5a1.500 2 0 100-4 1.500 2 0 000 4M9.500 8.500a1.500 2 0 100-4 1.500 2 0 000 4M14.500 8.500a1.500 2 0 100-4 1.500 2 0 000 4M18 12.500a1.500 2 0 100-4 1.500 2 0 000 4M7.500 18c0-2.500 2.500-5.500 4.500-5.500s4.500 3 4.500 5.500c0 2.500-2.500 1-4.500 1s-4.500 1.500-4.500-1z'},
   wallet: {label: 'Portemonnee', path: 'M4 7h15a1 1 0 011 1v11a1 1 0 01-1 1H5a1 1 0 01-1-1V6a2 2 0 012-2h11v3M15.5 13.5h1'},
+  shirt: {label: 'Kleding', path: 'M8 4 3 7l2 4 2-1v10h10V10l2 1 2-4-5-3c-1 3-7 3-8 0z'},
+  food: {label: 'Eten', path: 'M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-3 2-4 6-3 10h3'},
+  sport: {label: 'Sport', path: 'M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12'},
+  tv: {label: 'Abonnement', path: 'M4 7h16a1 1 0 011 1v11a1 1 0 01-1 1H4a1 1 0 01-1-1V8a1 1 0 011-1M8 3l4 4 4-4M10 11l5 2.5-5 2.5z'},
+  wifi: {label: 'Internet', path: 'M2 9c6-5.5 14-5.5 20 0M5.500 13c4-3.500 9-3.500 13 0M9 16.500c2-1.500 4-1.500 6 0M12 20h.01'},
+  bolt: {label: 'Energie', path: 'M13 3 5 14h6l-1 7 9-12h-6z'},
+  receipt: {label: 'Belastingen', path: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6'},
+  chart: {label: 'Beleggen', path: 'M4 4v16h16M8 15l4-5 3 3 5-7'},
+  tool: {label: 'Klussen', path: 'M14.500 6.500a4 4 0 015-3L17 6l1 3 3 1 2.500-2.500a4 4 0 01-5.500 5L9 21.500 4.500 17l9-9z'},
+  sofa: {label: 'Meubels', path: 'M5 11V8a2 2 0 012-2h10a2 2 0 012 2v3M3 12a2 2 0 014 0v2h10v-2a2 2 0 014 0v6H3zM6 18v2M18 18v2'},
+  baby: {label: 'Kinderen', path: 'M12 21a8 8 0 100-16 8 8 0 000 16M12 5c0-2 2-3 3-2M9 12h.01M15 12h.01M9.500 16c1.500 1 3.500 1 5 0'},
+  hourglass: {label: 'Pensioen', path: 'M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9'},
+  bus: {label: 'Vervoer', path: 'M6 4h12a2 2 0 012 2v11H4V6a2 2 0 012-2M4 11h16M7 17v3M17 17v3M7.500 14h.01M16.500 14h.01'},
+  bike: {label: 'Fiets', path: 'M6 20a3.500 3.500 0 100-7 3.500 3.500 0 000 7M18 20a3.500 3.500 0 100-7 3.500 3.500 0 000 7M6 16.500 9.500 9H15l3 7.500M9.500 9l3 7.500L15 9M8 6h3M15 9V6h2'},
+  book: {label: 'Boeken', path: 'M12 6c-2-2-5-2-8-1v13c3-1 6-1 8 1 2-2 5-2 8-1V5c-3-1-6-1-8 1zM12 6v13'},
 };
 const ICON_BY_ID = {essentials: 'home', growth: 'plant', stability: 'shield', fun: 'smile'};
 const SUGGESTED = {Vakantie: 'suitcase', Noodfonds: 'lifebuoy', Cadeaus: 'gift', Auto: 'car', Boodschappen: 'cart',
-  Gezondheid: 'heart', Studie: 'study', Telefoon: 'phone', Huisdier: 'paw', Huur: 'home', Spaargeld: 'wallet', Uitgaan: 'smile'};
+  Gezondheid: 'heart', Studie: 'study', Telefoon: 'phone', Huisdier: 'paw', Huur: 'home', Spaargeld: 'wallet', Uitgaan: 'smile',
+  Kleding: 'shirt', 'Uit eten': 'food', Sport: 'sport', Abonnementen: 'tv', Internet: 'wifi', Energie: 'bolt',
+  Verzekering: 'shield', Belastingen: 'receipt', Beleggen: 'chart', Verbouwing: 'tool', Meubels: 'sofa', Kinderen: 'baby',
+  Pensioen: 'hourglass', 'Goede doelen': 'heart', Feestjes: 'gift', Vervoer: 'bus', Fiets: 'bike', Boeken: 'book'};
 export const SUGGESTIONS = Object.keys(SUGGESTED);
 const ICON_BY_NAME = Object.fromEntries(Object.entries(SUGGESTED).map(([name, key]) => [name.toLowerCase(), key]));
 export const isIcon = key => Object.hasOwn(ICONS, key);
