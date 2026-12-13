@@ -21,6 +21,14 @@ function toEntry(id, data) {
   return valid ? {id, cents: data.cents, date: data.date, description: data.description, parts} : null;
 }
 
+// Een uitgave is een eigen document met type 'expense' en het potje waar het uit komt.
+function toExpense(id, data) {
+  const valid = data?.type === 'expense' && isId(id) && id !== SETTINGS_ID && isId(data.pot)
+    && Number.isSafeInteger(data.cents) && data.cents > 0
+    && isValidDate(data.date) && typeof data.description === 'string';
+  return valid ? {id, cents: data.cents, date: data.date, description: data.description, pot: data.pot} : null;
+}
+
 function toSettings(data) {
   const pots = data?.pots;
   const valid = Array.isArray(pots)
@@ -34,19 +42,22 @@ function toSettings(data) {
     : null;
 }
 
-export function toBackup(entries, settings = DEFAULT_SETTINGS) {
-  return JSON.stringify({app: APP, version: 2, settings, entries}, null, 2);
+export function toBackup(entries, settings = DEFAULT_SETTINGS, expenses = []) {
+  return JSON.stringify({app: APP, version: 3, settings, entries, expenses}, null, 2);
 }
 
 export function fromBackup(text) {
   let backup;
   try { backup = JSON.parse(text); } catch { return null; }
-  if (backup?.app !== APP || ![1, 2].includes(backup.version) || !Array.isArray(backup.entries)) return null;
-  const settings = backup.version === 2 ? toSettings(backup.settings) : null;
-  if (backup.version === 2 && !settings) return null;
+  if (backup?.app !== APP || ![1, 2, 3].includes(backup.version) || !Array.isArray(backup.entries)) return null;
+  const settings = backup.version >= 2 ? toSettings(backup.settings) : null;
+  if (backup.version >= 2 && !settings) return null;
+  if (backup.version === 3 && !Array.isArray(backup.expenses)) return null;
   const entries = backup.entries.map(e => toEntry(e?.id, e));
-  if (entries.includes(null) || new Set(entries.map(e => e.id)).size !== entries.length) return null;
-  return {entries, settings};
+  const expenses = (backup.version === 3 ? backup.expenses : []).map(x => toExpense(x?.id, {...x, type: 'expense'}));
+  const all = [...entries, ...expenses];
+  if (all.includes(null) || new Set(all.map(e => e.id)).size !== all.length) return null;
+  return {entries, expenses, settings};
 }
 
 export async function connect(claude) {
@@ -59,18 +70,22 @@ export async function connect(claude) {
       return collection.onSnapshot(snap => {
         const saved = snap.docs.find(doc => doc.id === SETTINGS_ID);
         const settings = saved ? toSettings(saved.data()) : DEFAULT_SETTINGS;
-        const entries = snap.docs.filter(doc => doc !== saved).map(doc => toEntry(doc.id, doc.data()));
-        const valid = entries.filter(Boolean);
+        const docs = snap.docs.filter(doc => doc !== saved).map(doc => ({id: doc.id, data: doc.data()}));
+        const isExpense = doc => doc.data?.type === 'expense';
+        const entries = docs.filter(d => !isExpense(d)).map(d => toEntry(d.id, d.data)).filter(Boolean);
+        const expenses = docs.filter(isExpense).map(d => toExpense(d.id, d.data)).filter(Boolean);
         onChange({
-          entries: valid,
+          entries,
+          expenses,
           settings: settings ?? DEFAULT_SETTINGS,
           settingsBroken: !settings,
           ready: snap.metadata.fromCache === false,
-          skipped: entries.length - valid.length,
+          skipped: docs.length - entries.length - expenses.length,
         });
       }, error => onError(error.code));
     },
     put: ({id, cents, date, description, parts = DEFAULT_PARTS}) => collection.doc(id).set({cents, date, description, parts}),
+    putExpense: ({id, cents, date, description, pot}) => collection.doc(id).set({type: 'expense', cents, date, description, pot}),
     putSettings: ({pots, oldNames}) => collection.doc(SETTINGS_ID).set({pots, oldNames}),
     remove: id => collection.doc(id).delete(),
   };

@@ -218,11 +218,11 @@ dialog .icon-grid button[aria-pressed="true"] { background: var(--accent-fill); 
 @media (prefers-reduced-motion: no-preference) {
   button { transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s, translate .2s; }
 }
-button:not(:disabled, .primary, .handle, #month, [aria-pressed="true"], [data-color], #color-edit):active { background-color: var(--lit); border-color: var(--accent); }
+button:not(:disabled, .primary, .handle, #month, [aria-pressed="true"], [data-color], #color-edit, .card):active { background-color: var(--lit); border-color: var(--accent); }
 .primary:not(:disabled):active { background-color: var(--lit-fill); }
 #add:not(:disabled):active, #suggestion-buttons button:active, dialog .dialog-bar #pot-add:not(:disabled):active, #add:active { translate: 0 -3px; box-shadow: 0 5px 0 var(--lift); }
 @media (hover: hover) {
-  button:not(:disabled, .primary, .handle, #month, [aria-pressed="true"], [data-color], #color-edit):hover { background-color: var(--lit); border-color: var(--accent); }
+  button:not(:disabled, .primary, .handle, #month, [aria-pressed="true"], [data-color], #color-edit, .card):hover { background-color: var(--lit); border-color: var(--accent); }
   .primary:not(:disabled):hover { background-color: var(--lit-fill); }
   #month:hover, button.handle:hover .icon { color: var(--accent); stroke: var(--accent); }
   .swatches button:hover { translate: 0 -2px; }
@@ -254,3 +254,13 @@ dialog #color-before, #color-after { backdrop-filter: none; display: grid; place
 dialog #color-before:focus-visible { outline: 3px solid var(--text); outline-offset: -5px; }
 /* Zelfde loon als vorige maand: een rustige tweede knop onder de hoofdknop. */
 .hero #repeat { width: 100%; margin-top: .5rem; font-size: .9rem; }
+/* Kaartjes zijn knoppen: de knop zelf is doorzichtig, de kleur zit op het kaartje. */
+.cards li { padding: 0; }
+.cards .card { display: block; width: 100%; height: 100%; min-height: 7rem; margin: 0; padding: .85rem; border: 0; border-radius: inherit; background: none; backdrop-filter: none; color: inherit; font: inherit; text-align: left; }
+.cards em { display: block; margin-top: .2rem; font-size: .75rem; font-style: normal; font-variant-numeric: tabular-nums; opacity: .75; }
+.cards li.short strong, #pot-dialog.short #pot-balance { color: var(--danger); }
+dialog .entries button { margin: 0; }
+#pot-dialog h3 { margin: 1rem 0 .5rem; font-size: 1rem; }
+.cards li.short:first-child strong { color: inherit; }
+.cards li.short:first-child strong::before { content: '⚠ '; }
+@media (hover: hover) { .cards li:hover { border-color: var(--accent); translate: 0 -2px; } }

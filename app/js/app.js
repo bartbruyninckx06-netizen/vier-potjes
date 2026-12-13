@@ -1,12 +1,12 @@
 import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, yearOverview, isColor, textOn, ICONS, potIcon, moved, matchesSearch, dropIndex, iconGroups, sharesDiffer, replacePots,
-  isValidDate, todayISO, shiftMonth, entriesIn, formatEuro, nextOrder, addColor, replaceColor, hsvToHex, hexToHsv, repeatable} from './calc.js';
+  isValidDate, todayISO, shiftMonth, entriesIn, formatEuro, nextOrder, addColor, replaceColor, hsvToHex, hexToHsv, repeatable, cardRows, spentIn} from './calc.js';
 import {connect, toBackup, fromBackup} from './store.js';
 
 const $ = id => document.getElementById(id);
 const NO_CONNECTION = 'Open deze pagina via claude.ai en log in.';
 const SLOW_MS = 10000;
 
-const state = {entries: [], settings: DEFAULT_SETTINGS, settingsBroken: false, draft: [], busy: false, year: null, ready: false, month: todayISO().slice(0, 7), editing: null, pending: null};
+const state = {entries: [], expenses: [], openPot: null, kind: 'income', settings: DEFAULT_SETTINGS, settingsBroken: false, draft: [], busy: false, year: null, ready: false, month: todayISO().slice(0, 7), editing: null, pending: null};
 let store = null;
 let downloads = null;
 
@@ -53,15 +53,55 @@ function icon(path) {
 
 function renderCards(entries) {
   const known = state.ready || entries.length > 0;
-  const rows = potRows(entries, state.settings);
   $('income').textContent = known ? formatEuro(totals(entries).income) : '—';
-  $('pots').replaceChildren(...rows.map(pot => {
+  $('pots').replaceChildren(...currentRows().map(pot => {
     const name = element('span', pot.name);
     if (pot.percent !== null) name.append(element('small', `${pot.percent}%`));
+    const button = element('button');
+    button.type = 'button';
+    button.className = 'card';
+    button.append(icon(ICONS[pot.icon].path), name, element('strong', known ? formatEuro(pot.balance) : '—'));
+    const moves = [pot.received > 0 && `+ ${formatEuro(pot.received)}`, pot.spent > 0 && `− ${formatEuro(pot.spent)}`].filter(Boolean);
+    if (known && moves.length) button.append(element('em', moves.join(' · ')));
+    button.addEventListener('click', () => openPot(pot.id));
     const card = element('li');
-    card.append(icon(ICONS[pot.icon].path), name, element('strong', known ? formatEuro(pot.cents) : '—'));
+    card.classList.toggle('short', known && pot.balance < 0);
+    card.append(button);
     return card;
   }));
+}
+
+const currentRows = () => cardRows(state.entries, state.expenses, state.settings, state.month);
+
+// Het venster van één potje: saldo, en de uitgaven van de getoonde maand.
+function renderPot() {
+  const pot = currentRows().find(r => r.id === state.openPot);
+  if (!pot) return $('pot-dialog').close();
+  $('pot-title').textContent = pot.name;
+  $('pot-balance').textContent = formatEuro(pot.balance);
+  $('pot-short').hidden = pot.balance >= 0;
+  $('pot-dialog').classList.toggle('short', pot.balance < 0);
+  $('expense-add').disabled = !editable();
+  $('expense-heading').textContent = `Uitgaven in ${monthName.format(asDate(`${state.month}-01`))}`;
+  const list = entriesIn(state.expenses, state.month).filter(x => x.pot === pot.id);
+  $('expense-empty').hidden = list.length > 0;
+  $('expense-list').replaceChildren(...list.map(x => {
+    const button = element('button');
+    button.type = 'button';
+    button.disabled = !editable();
+    button.append(element('span', dayName.format(asDate(x.date))),
+      element('span', x.description || 'Uitgave'), element('strong', `− ${formatEuro(x.cents)}`));
+    button.addEventListener('click', () => openForm(x, 'expense'));
+    const item = element('li');
+    item.append(button);
+    return item;
+  }));
+}
+
+function openPot(id) {
+  state.openPot = id;
+  renderPot();
+  $('pot-dialog').showModal();
 }
 
 function render() {
@@ -69,6 +109,7 @@ function render() {
   const inMonth = entriesIn(state.entries, state.month);
   renderCards(inMonth);
   renderYear();
+  if ($('pot-dialog').open) renderPot();
 
   $('entries').replaceChildren(...inMonth.map(entry => {
     const button = element('button');
@@ -99,6 +140,7 @@ function renderYear() {
   $('year').textContent = year;
   $('year-title').textContent = `Totaal ${year}`;
   renderTotals(entriesIn(state.entries, year), $('year-income'), $('year-pots'));
+  $('year-spent').textContent = state.ready ? formatEuro(spentIn(state.expenses, year)) : '—';
   $('months').replaceChildren(...yearOverview(state.entries, year).map(({month, income}) => {
     const button = element('button');
     button.type = 'button';
@@ -116,11 +158,15 @@ function renderYear() {
   }));
 }
 
-function openForm(entry) {
+// Eén formulier voor inkomsten en uitgaven.
+function openForm(entry, kind = 'income') {
+  state.kind = kind;
+  const what = kind === 'expense' ? 'Uitgave' : 'Inkomst';
+  $('delete-question').textContent = `Deze ${what.toLowerCase()} verwijderen?`;
   formNumber += 1;
   $('save-failure').textContent = '';
   state.editing = entry;
-  $('form-title').textContent = entry ? 'Inkomst wijzigen' : 'Inkomst toevoegen';
+  $('form-title').textContent = entry ? `${what} wijzigen` : `${what} toevoegen`;
   $('amount').value = entry ? (entry.cents / 100).toFixed(2).replace('.', ',') : '';
   $('date').value = entry ? entry.date : todayISO();
   $('description').value = entry ? entry.description : '';
@@ -161,11 +207,12 @@ $('form').addEventListener('submit', async event => {
     $('form-error').textContent = 'Kies een geldige datum.';
     return;
   }
+  const expense = state.kind === 'expense';
   const entry = {id: state.editing?.id ?? crypto.randomUUID(), cents, date, description: $('description').value.trim(),
-    parts: state.editing?.parts ?? currentParts()};
+    ...(expense ? {pot: state.editing?.pot ?? state.openPot} : {parts: state.editing?.parts ?? currentParts()})};
   // Een tweede tik tijdens het bewaren mag geen tweede inkomst maken.
   state.editing = entry;
-  if (await write(() => store.put(entry), 'Bewaren is niet gelukt.')) {
+  if (await write(() => (expense ? store.putExpense : store.put)(entry), 'Bewaren is niet gelukt.')) {
     state.month = date.slice(0, 7);
     state.year = null;
     $('form-dialog').close();
@@ -180,6 +227,8 @@ $('delete-yes').addEventListener('click', async () => {
 });
 $('cancel').addEventListener('click', () => $('form-dialog').close());
 $('add').addEventListener('click', () => openForm(null));
+$('expense-add').addEventListener('click', () => openForm(null, 'expense'));
+$('pot-close').addEventListener('click', () => $('pot-dialog').close());
 $('repeat').addEventListener('click', async () => {
   const again = repeatable(state.entries, state.month, todayISO());
   if (!again || !editable() || state.repeating) return;
@@ -412,7 +461,7 @@ $('color-ok').addEventListener('click', () => {
 
 $('export').addEventListener('click', async () => {
   try {
-    await downloads.save({filename: `vier-potjes-${todayISO()}.json`, data: toBackup(state.entries, state.settings)});
+    await downloads.save({filename: `vier-potjes-${todayISO()}.json`, data: toBackup(state.entries, state.settings, state.expenses)});
   } catch {
     // Geweigerd door de gebruiker: niets melden.
   }
@@ -426,15 +475,15 @@ $('file').addEventListener('change', async () => {
   state.pending = fromBackup(await file.text().catch(() => ''));
   $('backup-message').textContent = state.pending ? '' : 'Dit bestand is geen geldige reservekopie.';
   if (!state.pending) return;
-  const {entries, settings} = state.pending;
-  $('import-question').textContent = `${entries.length} inkomsten terugzetten? Er wordt niets gewist; inkomsten die al bestaan worden overschreven met die uit het bestand.`
+  const {entries, expenses, settings} = state.pending;
+  $('import-question').textContent = `${entries.length} inkomsten en ${expenses.length} uitgaven terugzetten? Er wordt niets gewist; wat al bestaat wordt overschreven met wat in het bestand staat.`
     + (settings ? ' De potjes uit het bestand vervangen je huidige potjes.' : '');
   $('import-dialog').showModal();
 });
 $('import-no').addEventListener('click', () => $('import-dialog').close());
 $('import-yes').addEventListener('click', async () => {
   $('import-dialog').close();
-  const {entries, settings} = state.pending;
+  const {entries, expenses, settings} = state.pending;
   let done = 0;
   try {
     $('backup-message').textContent = 'Bezig met terugzetten…';
@@ -442,10 +491,14 @@ $('import-yes').addEventListener('click', async () => {
       await store.put(entry);
       done += 1;
     }
+    for (const expense of expenses) {
+      await store.putExpense(expense);
+      done += 1;
+    }
     if (settings) await store.putSettings(replacePots(state.settings, settings.pots, settings.oldNames));
-    $('backup-message').textContent = `${done} inkomsten teruggezet.`;
+    $('backup-message').textContent = `${done} boekingen teruggezet.`;
   } catch {
-    $('backup-message').textContent = `Terugzetten is niet gelukt na ${done} van ${entries.length} inkomsten. Probeer het opnieuw.`;
+    $('backup-message').textContent = `Terugzetten is niet gelukt na ${done} van ${entries.length + expenses.length} boekingen. Probeer het opnieuw.`;
   }
 });
 
@@ -743,8 +796,9 @@ $('pots-back').addEventListener('click', () => {
   }
 });
 
-function onData({entries, settings, settingsBroken, ready, skipped}) {
+function onData({entries, expenses, settings, settingsBroken, ready, skipped}) {
   state.entries = entries;
+  state.expenses = expenses;
   state.settings = settings;
   state.settingsBroken = settingsBroken;
   // Eenmaal betrouwbaar geladen blijft bewerken mogelijk, ook als een latere snapshot uit de cache komt.
@@ -753,7 +807,7 @@ function onData({entries, settings, settingsBroken, ready, skipped}) {
     clearTimeout(slow);
     $('status').textContent = settingsBroken
       ? 'Je potjes kunnen niet gelezen worden. Zet een reservekopie terug.'
-      : skipped > 0 ? `${skipped} inkomst(en) kunnen niet gelezen worden en tellen niet mee.` : '';
+      : skipped > 0 ? `${skipped} boeking(en) kunnen niet gelezen worden en tellen niet mee.` : '';
   }
   render();
 }

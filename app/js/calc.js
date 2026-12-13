@@ -129,6 +129,28 @@ export function potRows(entries, settings) {
   });
 }
 
+export const spentIn = (expenses, prefix) => entriesIn(expenses, prefix).reduce((sum, x) => sum + x.cents, 0);
+
+// De kaartjes: wat elk potje in de maand kreeg en uitgaf, en wat er op het einde van die maand in zit.
+export function cardRows(entries, expenses, settings, month) {
+  const past = list => list.filter(item => item.date.slice(0, 7) <= month);
+  const got = totals(past(entries)).pots;
+  const out = {};
+  for (const x of past(expenses)) out[x.pot] = (out[x.pot] ?? 0) + x.cents;
+  const spentNow = {};
+  for (const x of entriesIn(expenses, month)) spentNow[x.pot] = (spentNow[x.pot] ?? 0) + x.cents;
+  const balance = id => (got[id] ?? 0) - (out[id] ?? 0);
+  const rows = potRows(entriesIn(entries, month), settings);
+  const shown = new Set(rows.map(r => r.id));
+  // Verwijderde potjes blijven staan zolang er nog iets in zit of eruit ging.
+  for (const id of new Set([...Object.keys(got), ...Object.keys(out)])) {
+    if (shown.has(id) || (!balance(id) && !spentNow[id])) continue;
+    const name = settings.oldNames[id] ?? 'Verwijderd potje';
+    rows.push({id, name, icon: potIcon({id, name}), percent: null, cents: 0});
+  }
+  return rows.map(({cents, ...row}) => ({...row, received: cents, spent: spentNow[row.id] ?? 0, balance: balance(row.id)}));
+}
+
 // Vroegere Engelse standaardnamen. Alleen een ongewijzigde naam wordt vertaald.
 const ENGLISH = {essentials: 'Essentials', growth: 'Growth', stability: 'Stability', fun: 'Fun money'};
 

@@ -55,7 +55,7 @@ test('onleesbare instellingen worden gemeld', async () => {
 });
 test('reservekopie bevat de potjes en oude kopieën werken nog', () => {
   const settings = replacePots(DEFAULT_SETTINGS, two);
-  assert.deepEqual(fromBackup(toBackup([neu], settings)), {entries: [neu], settings});
+  assert.deepEqual(fromBackup(toBackup([neu], settings)), {entries: [neu], expenses: [], settings});
   const v1 = fromBackup(JSON.stringify({app: 'vier-potjes', version: 1, entries: [old]}));
   assert.equal(v1.settings, null);
   assert.equal(v1.entries[0].parts.length, 4);
