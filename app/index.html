@@ -62,18 +62,16 @@
   <form id="form" novalidate>
     <div class="dialog-head">
       <h2 id="form-title"></h2>
-      <button id="cancel" class="close" type="button" aria-label="Annuleren">✕</button>
+      <div class="head-buttons">
+        <button id="delete" class="close trash" type="button" aria-label="Verwijderen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10 10.5v6M14 10.5v6"/></svg></button>
+        <button id="cancel" class="close" type="button" aria-label="Annuleren">✕</button>
+      </div>
     </div>
     <label>Bedrag (€)<input id="amount" inputmode="decimal" autocomplete="off"></label>
     <label>Datum<input id="date" type="date"></label>
     <label>Omschrijving (optioneel)<input id="description" maxlength="100" autocomplete="off"></label>
     <p id="form-error" role="alert"></p>
     <button type="submit" id="save" class="primary">Opslaan</button>
-    <button type="button" id="delete" class="danger">Verwijderen</button>
-    <div id="confirm-delete" hidden>
-      <p id="delete-question">Deze inkomst verwijderen?</p>
-      <button type="button" id="delete-yes" class="danger">Ja, verwijderen</button>
-    </div>
   </form>
 </dialog>
 
@@ -139,6 +137,12 @@
     <span id="color-code"></span>
     <button id="color-ok" class="primary" type="button" aria-label="Deze kleur kiezen" title="Deze kleur kiezen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></button>
   </div>
+</dialog>
+
+<dialog id="delete-dialog" aria-labelledby="delete-question">
+  <p id="delete-question"></p>
+  <button type="button" id="delete-yes" class="danger">Ja, verwijder</button>
+  <button type="button" id="delete-no">Annuleren</button>
 </dialog>
 
 <dialog id="import-dialog">

@@ -236,7 +236,6 @@ function openForm(entry, kind = 'income') {
   $('description').value = entry ? entry.description : '';
   $('form-error').textContent = '';
   $('delete').hidden = !entry;
-  $('confirm-delete').hidden = true;
   $('save').disabled = false;
   $('form-dialog').showModal();
 }
@@ -284,8 +283,11 @@ $('form').addEventListener('submit', async event => {
   }
 });
 
-$('delete').addEventListener('click', () => { $('confirm-delete').hidden = false; $('delete').hidden = true; });
+$('delete').addEventListener('click', () => $('delete-dialog').showModal());
+$('delete-no').addEventListener('click', () => $('delete-dialog').close());
 $('delete-yes').addEventListener('click', async () => {
+  // Eerst het vraagvenster dicht: een foutmelding komt in het formulier eronder.
+  $('delete-dialog').close();
   if (await write(() => store.remove(state.editing.id), 'Verwijderen is niet gelukt.')) $('form-dialog').close();
 });
 $('cancel').addEventListener('click', () => $('form-dialog').close());

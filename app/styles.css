@@ -295,3 +295,11 @@ progress::-moz-progress-bar { background: var(--accent); }
 .income strong { font-size: min(1.5rem, calc((100cqi - 7rem) / (var(--len, 1) * .6))); }
 .pots strong, .entries strong { font-size: min(1rem, calc(55cqi / (var(--len, 1) * .6))); }
 .months small { font-size: min(.83rem, calc((100cqi - .6rem) / (var(--len, 1) * .6))); }
+/* Vuilbakje naast het kruisje. */
+.head-buttons { display: flex; flex: none; gap: .5rem; }
+dialog .dialog-head button.trash { display: grid; place-items: center; color: var(--danger); }
+dialog button.close[hidden] { display: none; }
+dialog button.trash svg { width: 1.3rem; height: 1.3rem; }
+#delete-question { margin-top: 0; font-size: 1.1rem; }
+dialog .trash .icon { stroke: var(--danger); stroke-width: 1.8; }
+dialog .dialog-head h2#form-title { min-width: 0; font-size: min(1.3rem, 5.2vw); white-space: nowrap; }
