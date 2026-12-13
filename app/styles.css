@@ -191,3 +191,20 @@ dialog .icon-grid button[aria-pressed="true"] { background: var(--accent-fill); 
   dialog#icon-dialog[open] { animation: omhoog .25s ease-out; }
 }
 @keyframes omhoog { from { opacity: 0; transform: translateY(24px); } }
+/* Knoppen lichten op in de gekozen kleur; suggesties en het plusje komen omhoog.
+   Met de muis bij aanwijzen, op een aanraakscherm tijdens het indrukken (:active). */
+:root { --lit: color-mix(in srgb, var(--base) 24%, var(--bg)); --lit-fill: color-mix(in srgb, var(--base) 70%, #ffffff); --lift: color-mix(in srgb, var(--base) 45%, #000000); }
+:root[data-look="light"] { --lift: color-mix(in srgb, var(--base) 55%, #ffffff); }
+@media (prefers-reduced-motion: no-preference) {
+  button { transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s, translate .2s; }
+}
+button:not(:disabled, .primary, .handle, #month, [aria-pressed="true"], [data-color]):active { background-color: var(--lit); border-color: var(--accent); }
+.primary:not(:disabled):active { background-color: var(--lit-fill); }
+#suggestion-buttons button:active, dialog .dialog-bar #pot-add:not(:disabled):active { translate: 0 -3px; box-shadow: 0 5px 0 var(--lift); }
+@media (hover: hover) {
+  button:not(:disabled, .primary, .handle, #month, [aria-pressed="true"], [data-color]):hover { background-color: var(--lit); border-color: var(--accent); }
+  .primary:not(:disabled):hover { background-color: var(--lit-fill); }
+  #month:hover, button.handle:hover .icon { color: var(--accent); stroke: var(--accent); }
+  .swatches button:hover { translate: 0 -2px; }
+  #suggestion-buttons button:hover, dialog .dialog-bar #pot-add:not(:disabled):hover { translate: 0 -3px; box-shadow: 0 5px 0 var(--lift); }
+}
