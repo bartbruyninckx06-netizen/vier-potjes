@@ -1,5 +1,5 @@
 import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, yearOverview, isColor, textOn, ICONS, potIcon, moved, matchesSearch, dropIndex, iconGroups, sharesDiffer, replacePots,
-  isValidDate, todayISO, shiftMonth, entriesIn, formatEuro, nextOrder, addColor, replaceColor, hsvToHex, hexToHsv} from './calc.js';
+  isValidDate, todayISO, shiftMonth, entriesIn, formatEuro, nextOrder, addColor, replaceColor, hsvToHex, hexToHsv, repeatable} from './calc.js';
 import {connect, toBackup, fromBackup} from './store.js';
 
 const $ = id => document.getElementById(id);
@@ -82,6 +82,10 @@ function render() {
     return item;
   }));
   $('empty').hidden = !state.ready || inMonth.length > 0;
+  const again = state.ready ? repeatable(state.entries, state.month, todayISO()) : null;
+  $('repeat').hidden = !again;
+  if (again) $('repeat').textContent = `Zelfde als vorige maand · ${formatEuro(again.cents)}`;
+  $('repeat').disabled = !editable() || state.repeating;
   $('add').disabled = $('edit-pots').disabled = $('export').disabled = !editable();
   $('import').disabled = !state.ready || state.busy;
   $('busy').hidden = !state.busy;
@@ -176,6 +180,21 @@ $('delete-yes').addEventListener('click', async () => {
 });
 $('cancel').addEventListener('click', () => $('form-dialog').close());
 $('add').addEventListener('click', () => openForm(null));
+$('repeat').addEventListener('click', async () => {
+  const again = repeatable(state.entries, state.month, todayISO());
+  if (!again || !editable() || state.repeating) return;
+  // Geblokkeerd tot het bewaren klaar is, anders geeft dubbel tikken twee keer loon.
+  state.repeating = true;
+  $('save-failure').textContent = '';
+  render();
+  try {
+    await store.put({id: crypto.randomUUID(), ...again, parts: currentParts()});
+  } catch {
+    $('save-failure').textContent = 'Bewaren is niet gelukt.';
+  }
+  state.repeating = false;
+  render();
+});
 $('prev').addEventListener('click', () => { state.month = shiftMonth(state.month, -1); render(); });
 $('next').addEventListener('click', () => { state.month = shiftMonth(state.month, 1); render(); });
 

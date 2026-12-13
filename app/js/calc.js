@@ -262,5 +262,16 @@ export function entriesIn(entries, prefix) {
   return entries.filter(e => e.date.startsWith(prefix)).sort((a, b) => b.date.localeCompare(a.date));
 }
 
+// De grootste inkomst van de vorige maand, klaar om in een nog lege maand te zetten.
+export function repeatable(entries, month, today) {
+  if (month > today.slice(0, 7) || entriesIn(entries, month).length) return null;
+  const [last] = entriesIn(entries, shiftMonth(month, -1)).sort((a, b) => b.cents - a.cents);
+  if (!last) return null;
+  const [year, m] = month.split('-').map(Number);
+  const day = Math.min(Number(last.date.slice(8)), new Date(Date.UTC(year, m, 0)).getUTCDate());
+  const date = month === today.slice(0, 7) ? today : `${month}-${pad(day)}`;
+  return {cents: last.cents, description: last.description, date};
+}
+
 const euro = new Intl.NumberFormat('nl-BE', {style: 'currency', currency: 'EUR'});
 export const formatEuro = cents => euro.format(cents / 100);

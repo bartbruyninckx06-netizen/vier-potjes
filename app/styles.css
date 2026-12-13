@@ -252,3 +252,5 @@ dialog #color-ok { display: grid; place-items: center; width: 56px; height: 56px
 .color-compare[hidden] { display: none; }
 dialog #color-before, #color-after { backdrop-filter: none; display: grid; place-items: center; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; font-size: .9rem; }
 dialog #color-before:focus-visible { outline: 3px solid var(--text); outline-offset: -5px; }
+/* Zelfde loon als vorige maand: een rustige tweede knop onder de hoofdknop. */
+.hero #repeat { width: 100%; margin-top: .5rem; font-size: .9rem; }
