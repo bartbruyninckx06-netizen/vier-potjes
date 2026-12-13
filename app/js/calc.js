@@ -109,6 +109,16 @@ export function textOn(color) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#0b0b0b' : '#ffffff';
 }
 
+// Kopie van de lijst waarin één item een plaats omhoog (-1) of omlaag (1) is geschoven.
+export function moved(list, index, delta) {
+  const copy = [...list];
+  const target = index + delta;
+  if (target >= 0 && target < copy.length) [copy[index], copy[target]] = [copy[target], copy[index]];
+  return copy;
+}
+
+export const matchesSearch = (name, query) => name.toLowerCase().includes(query.trim().toLowerCase());
+
 export function yearOverview(entries, year) {
   return Array.from({length: 12}, (_, i) => {
     const month = `${year}-${pad(i + 1)}`;

@@ -133,3 +133,15 @@ dialog #pot-fields button { width: 44px; min-width: 44px; flex: none; margin: 0;
 dialog #pot-fields .picker button[aria-pressed="true"] { border: 2px solid var(--accent); background: var(--card); }
 /* Sluitkruisje van de instellingen rechtsboven. */
 dialog button.close { display: block; margin-left: auto; }
+/* Potjes aanpassen: volgorde, zoeken en scrollen. */
+.dialog-bar { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+dialog .dialog-bar button { width: auto; margin: 0 0 .75rem; padding: 0 1rem; }
+#pot-search { display: block; width: 100%; padding: 0 .9rem; margin: 0 0 .5rem; }
+#pot-search[hidden] { display: none; }
+#pot-fields { max-height: 45vh; overflow-y: auto; overscroll-behavior: contain; padding: 4px; margin: 0 -4px; }
+#pot-fields li[hidden] { display: none; }
+#pot-fields li.order .icon { flex: none; margin: 0; width: 1.5rem; }
+#pot-fields li.order button .icon { margin: 0 auto; }
+#pot-fields li.order span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#pot-fields li.order small { color: var(--muted); }
+#pot-fields li.order button:disabled { opacity: .35; }

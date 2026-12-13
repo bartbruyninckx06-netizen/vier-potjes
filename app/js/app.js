@@ -1,4 +1,4 @@
-import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, yearOverview, isColor, textOn, ICONS, potIcon, sharesDiffer, replacePots,
+import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, yearOverview, isColor, textOn, ICONS, potIcon, moved, matchesSearch, sharesDiffer, replacePots,
   isValidDate, todayISO, shiftMonth, entriesIn, formatEuro} from './calc.js';
 import {connect, toBackup, fromBackup} from './store.js';
 
@@ -285,6 +285,7 @@ const draftPots = () => state.draft.map(p => ({id: p.id, name: p.name, icon: p.i
   percent: /^\s*\d{1,3}\s*$/.test(p.percent) ? Number(p.percent) : NaN}));
 
 function potsStep(step) {
+  $('pots-order').hidden = step !== 'edit';
   $('pots-form').hidden = step !== 'edit';
   $('scope').hidden = step !== 'scope';
   $('scope-confirm').hidden = step !== 'confirm';
@@ -296,8 +297,9 @@ function showSum() {
   $('pot-total').textContent = `Samen: ${sum}%`;
   const full = state.draft.length >= MAX_POTS;
   $('pot-add').disabled = full;
+  $('pot-add').hidden = state.ordering;
   const names = suggestions(state.draft);
-  $('suggestions').hidden = full || names.length === 0;
+  $('suggestions').hidden = state.ordering || full || names.length === 0;
   $('suggestion-buttons').replaceChildren(...names.map(name => {
     const button = element('button', `+ ${name}`);
     button.type = 'button';
@@ -309,6 +311,7 @@ function showSum() {
 // Voegt een rij toe en zet de cursor in het veld dat nog ingevuld moet worden.
 function addPot(name, focus) {
   state.draft.push({id: crypto.randomUUID(), name, percent: ''});
+  $('pot-search').value = '';
   renderFields();
   $('pot-fields').lastElementChild.querySelector(focus === 'percent' ? 'input.percent' : 'input').focus();
 }
@@ -346,8 +349,50 @@ function iconPicker(pot) {
   return picker;
 }
 
+// Zoeken verschijnt pas bij meer dan vijf potjes; bij het herschikken staan ze altijd allemaal.
+function filterFields() {
+  const search = $('pot-search');
+  search.hidden = state.ordering || state.draft.length <= 5;
+  if (search.hidden) search.value = '';
+  let shown = 0;
+  [...$('pot-fields').children].forEach((item, i) => {
+    item.hidden = !matchesSearch(state.draft[i].name, search.value);
+    if (!item.hidden) shown += 1;
+  });
+  $('pot-none').hidden = shown > 0 || state.draft.length === 0;
+}
+
+function orderRow(pot, index) {
+  const drawing = icon(ICONS[potIcon(pot)].path);
+  drawing.classList.add('icon');
+  const item = element('li');
+  item.className = 'order';
+  item.append(drawing, element('span', pot.name || 'Naamloos potje'), element('small', `${pot.percent || 0}%`));
+  for (const [delta, word, path] of [[-1, 'omhoog', 'M5.5 14.5 12 8l6.5 6.5'], [1, 'omlaag', 'M5.5 9.5 12 16l6.5-6.5']]) {
+    const button = element('button');
+    button.type = 'button';
+    button.setAttribute('aria-label', `${pot.name || 'Potje'} ${word}`);
+    button.disabled = index + delta < 0 || index + delta >= state.draft.length;
+    const arrow = icon(path);
+    arrow.classList.add('icon');
+    button.append(arrow);
+    button.addEventListener('click', () => {
+      state.draft = moved(state.draft, index, delta);
+      renderFields();
+      // De cursor gaat mee met het verschoven potje.
+      const buttons = $('pot-fields').children[index + delta].querySelectorAll('button');
+      (buttons[delta < 0 ? 0 : 1].disabled ? buttons[delta < 0 ? 1 : 0] : buttons[delta < 0 ? 0 : 1]).focus();
+    });
+    item.append(button);
+  }
+  return item;
+}
+
 function renderFields() {
+  $('pots-order').textContent = state.ordering ? 'Klaar' : 'Volgorde';
+  $('pots-order').setAttribute('aria-pressed', String(state.ordering));
   $('pot-fields').replaceChildren(...state.draft.map((pot, index) => {
+    if (state.ordering) return orderRow(pot, index);
     const name = field(pot, 'name', 'Naam van het potje');
     name.maxLength = 30;
     const choose = iconButton(potIcon(pot), `Icoon van ${pot.name || 'het potje'} kiezen`,
@@ -372,8 +417,18 @@ function renderFields() {
     if (state.picking === pot.id) item.append(iconPicker(pot));
     return item;
   }));
+  filterFields();
   showSum();
 }
+
+$('pot-search').addEventListener('input', filterFields);
+// Enter in het zoekveld mag de potjes niet bewaren.
+$('pot-search').addEventListener('keydown', event => { if (event.key === 'Enter') event.preventDefault(); });
+$('pots-order').addEventListener('click', () => {
+  state.ordering = !state.ordering;
+  state.picking = null;
+  renderFields();
+});
 
 async function applyPots(rewriteAll) {
   const number = potsNumber;
@@ -421,6 +476,8 @@ $('edit-pots').addEventListener('click', () => {
   potsNumber += 1;
   state.draft = state.settings.pots.map(p => ({...p, percent: String(p.percent)}));
   state.picking = null;
+  state.ordering = false;
+  $('pot-search').value = '';
   $('save-failure').textContent = '';
   ['pots-save', 'scope-new', 'scope-all', 'scope-yes', 'scope-no'].forEach(id => { $(id).disabled = false; });
   potsStep('edit');
