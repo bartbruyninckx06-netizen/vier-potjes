@@ -122,3 +122,6 @@ select option { background: var(--bg); color: var(--text); }
 dialog .swatches button { width: 44px; height: 44px; margin: 0; padding: 0; border-radius: 50%; }
 dialog .swatches button[aria-pressed="true"] { outline: 3px solid var(--text); outline-offset: 2px; }
 input[type="color"] { padding: .25rem; cursor: pointer; }
+/* Eigen iconen (tandwiel en hoekpijl), in de kleur van de app. */
+.icon { display: block; margin: 0 auto; width: 1.5rem; height: 1.5rem; fill: none; stroke: var(--icon); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+button.back .icon { display: inline-block; margin: 0; width: 1.1rem; height: 1.1rem; vertical-align: -.2rem; }
