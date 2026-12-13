@@ -216,14 +216,17 @@ function applyColor(color) {
   document.documentElement.style.setProperty('--base', color);
   document.documentElement.style.setProperty('--on-accent', textOn(color));
   $('color').value = color;
-  for (const button of $('swatches').children) button.setAttribute('aria-pressed', String(button.dataset.color === color));
+  const buttons = [...$('swatches').querySelectorAll('button')];
+  for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.color === color));
+  // Past de kleur bij geen vast bolletje, dan krijgt het plusje die kleur.
+  $('color-own').classList.toggle('chosen', !buttons.some(b => b.dataset.color === color));
 }
 function chooseColor(color) {
   applyColor(color);
   try { localStorage.setItem(COLOR_KEY, color); } catch {}
 }
 
-$('swatches').replaceChildren(...COLORS.map(([name, color]) => {
+$('swatches').prepend(...COLORS.map(([name, color]) => {
   const button = element('button');
   button.type = 'button';
   button.dataset.color = color;

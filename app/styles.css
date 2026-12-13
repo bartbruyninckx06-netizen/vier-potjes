@@ -121,7 +121,11 @@ select option { background: var(--bg); color: var(--text); }
 .swatches { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 .75rem; }
 dialog .swatches button { width: 44px; height: 44px; margin: 0; padding: 0; border-radius: 50%; }
 dialog .swatches button[aria-pressed="true"] { outline: 3px solid var(--text); outline-offset: 2px; }
-input[type="color"] { padding: .25rem; cursor: pointer; }
+/* Eigen kleur: een bolletje met een plusje; het kleurveld ligt er onzichtbaar bovenop. */
+dialog .own-color { position: relative; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; border: 1.5px dashed var(--accent); border-radius: 50%; color: var(--accent); cursor: pointer; }
+.own-color input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+dialog .own-color.chosen { border: 0; background: var(--base); color: var(--on-accent); outline: 3px solid var(--text); outline-offset: 2px; }
+.own-color:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
 /* Eigen iconen (tandwiel en hoekpijl), in de kleur van de app. */
 .icon { display: block; margin: 0 auto; width: 1.5rem; height: 1.5rem; fill: none; stroke: var(--icon); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 button.back .icon { display: inline-block; margin: 0; width: 1.1rem; height: 1.1rem; vertical-align: -.2rem; }
@@ -205,6 +209,6 @@ button:not(:disabled, .primary, .handle, #month, [aria-pressed="true"], [data-co
   button:not(:disabled, .primary, .handle, #month, [aria-pressed="true"], [data-color]):hover { background-color: var(--lit); border-color: var(--accent); }
   .primary:not(:disabled):hover { background-color: var(--lit-fill); }
   #month:hover, button.handle:hover .icon { color: var(--accent); stroke: var(--accent); }
-  .swatches button:hover { translate: 0 -2px; }
+  .swatches button:hover, dialog .own-color:hover { translate: 0 -2px; }
   #add:not(:disabled):hover, #suggestion-buttons button:hover, dialog .dialog-bar #pot-add:not(:disabled):hover, #add:hover { translate: 0 -3px; box-shadow: 0 5px 0 var(--lift); }
 }
