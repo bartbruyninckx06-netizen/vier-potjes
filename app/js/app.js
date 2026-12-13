@@ -484,7 +484,15 @@ function renderFields() {
   showSum();
 }
 
-$('suggestion-refresh').addEventListener('click', () => { state.suggestionStart += 3; showSum(); });
+$('suggestion-refresh').addEventListener('click', e => {
+  state.suggestionStart += 3;
+  showSum();
+  // Het pijltje draait één rondje; bij een nieuwe klik begint het opnieuw.
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const icon = e.currentTarget.querySelector('.icon');
+  icon.getAnimations().forEach(a => a.cancel());
+  icon.animate([{rotate: '0deg'}, {rotate: '360deg'}], {duration: 600, easing: 'cubic-bezier(.3, .7, .3, 1)'});
+});
 $('pot-search').addEventListener('input', filterFields);
 // Enter in het zoekveld mag de potjes niet bewaren.
 $('pot-search').addEventListener('keydown', event => { if (event.key === 'Enter') event.preventDefault(); });
