@@ -1,5 +1,5 @@
 import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, yearOverview, isColor, textOn, ICONS, potIcon, moved, matchesSearch, dropIndex, iconGroups, sharesDiffer, replacePots,
-  isValidDate, todayISO, shiftMonth, entriesIn, formatEuro} from './calc.js';
+  isValidDate, todayISO, shiftMonth, entriesIn, formatEuro, nextOrder} from './calc.js';
 import {connect, toBackup, fromBackup} from './store.js';
 
 const $ = id => document.getElementById(id);
@@ -297,9 +297,9 @@ function showSum() {
   $('pot-total').textContent = `Samen: ${sum}%`;
   const full = state.draft.length >= MAX_POTS;
   $('pot-add').disabled = full;
-  const names = suggestions(state.draft, state.suggestionStart);
+  const names = suggestions(state.draft, state.suggestionOrder);
   // Vernieuwen heeft alleen zin als er meer zijn dan er getoond worden.
-  $('suggestion-refresh').hidden = suggestions(state.draft, state.suggestionStart + 3).join() === names.join();
+  $('suggestion-refresh').hidden = suggestions(state.draft, nextOrder(names)).join() === names.join();
   $('suggestions').hidden = full || names.length === 0;
   // Alleen opnieuw opbouwen als er andere namen zijn, anders speelt de animatie bij elke toets af.
   const box = $('suggestion-buttons');
@@ -485,7 +485,7 @@ function renderFields() {
 }
 
 $('suggestion-refresh').addEventListener('click', e => {
-  state.suggestionStart += 3;
+  state.suggestionOrder = nextOrder(suggestions(state.draft, state.suggestionOrder));
   showSum();
   // Het pijltje draait één rondje; bij een nieuwe klik begint het opnieuw.
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -543,7 +543,7 @@ $('edit-pots').addEventListener('click', () => {
   state.draft = state.settings.pots.map(p => ({...p, percent: String(p.percent)}));
   state.picking = null;
   $('pot-search').value = '';
-  state.suggestionStart = 0;
+  state.suggestionOrder = nextOrder([]);
   $('save-failure').textContent = '';
   ['pots-save', 'scope-new', 'scope-all', 'scope-yes', 'scope-no'].forEach(id => { $(id).disabled = false; });
   potsStep('edit');

@@ -144,11 +144,19 @@ export function translateNames({pots, oldNames}) {
   };
 }
 
-// Drie nog niet gebruikte suggesties, vanaf offset en rondlopend.
-export function suggestions(pots, offset = 0) {
+// Drie namen die nog niet als potje bestaan, in de meegegeven volgorde.
+export function suggestions(pots, order = SUGGESTIONS) {
   const used = new Set(pots.map(p => p.name.trim().toLowerCase()));
-  const free = SUGGESTIONS.filter(name => !used.has(name.toLowerCase()));
-  return Array.from({length: Math.min(3, free.length)}, (_, i) => free[(offset + i) % free.length]);
+  return order.filter(name => !used.has(name.toLowerCase())).slice(0, 3);
+}
+// Een nieuwe willekeurige volgorde; wat nu getoond wordt komt achteraan.
+export function nextOrder(shown, random = Math.random) {
+  const names = SUGGESTIONS.filter(name => !shown.includes(name));
+  for (let i = names.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [names[i], names[j]] = [names[j], names[i]];
+  }
+  return [...names, ...shown];
 }
 
 export const isColor = s => typeof s === 'string' && /^#[0-9a-f]{6}$/i.test(s);
