@@ -123,13 +123,16 @@ dialog .swatches button { width: 44px; height: 44px; margin: 0; padding: 0; bord
 dialog .swatches button[aria-pressed="true"] { outline: 3px solid var(--text); outline-offset: 2px; }
 /* Het rode kruisje hoekt over het bolletje; het onzichtbare vlak errond maakt het makkelijk te raken. */
 .own-edit { position: relative; display: block; width: 44px; height: 44px; }
-dialog .swatches button.color-remove { position: absolute; top: -6px; right: -6px; width: 22px; min-width: 22px; height: 22px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; background: #d92d2d; color: #fff; font-size: .7rem; line-height: 1; }
+dialog .swatches button.color-remove { position: absolute; top: -6px; right: -6px; width: 22px; min-width: 22px; height: 22px; min-height: 0; margin: 0; padding: 0; border: 1px solid var(--edge); border-radius: 50%; background: var(--bg); color: var(--text); font-size: .7rem; line-height: 1; }
 .color-remove::after { content: ''; position: absolute; inset: -7px; }
 .color-head { display: flex; align-items: center; gap: .6rem; margin-top: .5rem; }
 .color-head p { margin: 0; }
 dialog #color-edit { display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; margin: 0; padding: 0; border-radius: 50%; }
+/* Het potlood is altijd wit, op een gevulde knop of bolletje; de schaduw houdt het leesbaar op lichte kleuren. */
+dialog #color-edit { background-color: var(--base); border-color: var(--base); }
+#color-edit .icon, .edit-own .icon { stroke: #fff; filter: drop-shadow(0 0 2px rgb(0 0 0 / .55)); }
 dialog #color-edit[hidden] { display: none; }
-dialog #color-edit[aria-pressed="true"] { background: var(--base); border-color: var(--base); color: var(--on-accent); }
+dialog #color-edit[aria-pressed="true"] { outline: 3px solid var(--text); outline-offset: 2px; }
 dialog .edit-own { position: relative; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; border-radius: 50%; cursor: pointer; }
 dialog .edit-own.current { outline: 3px solid var(--text); outline-offset: 2px; }
 dialog .edit-own:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -219,11 +222,11 @@ dialog .icon-grid button[aria-pressed="true"] { background: var(--accent-fill); 
 @media (prefers-reduced-motion: no-preference) {
   button { transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s, translate .2s; }
 }
-button:not(:disabled, .primary, .handle, #month, [aria-pressed="true"], [data-color], .color-remove):active { background-color: var(--lit); border-color: var(--accent); }
+button:not(:disabled, .primary, .handle, #month, [aria-pressed="true"], [data-color], #color-edit):active { background-color: var(--lit); border-color: var(--accent); }
 .primary:not(:disabled):active { background-color: var(--lit-fill); }
 #add:not(:disabled):active, #suggestion-buttons button:active, dialog .dialog-bar #pot-add:not(:disabled):active, #add:active { translate: 0 -3px; box-shadow: 0 5px 0 var(--lift); }
 @media (hover: hover) {
-  button:not(:disabled, .primary, .handle, #month, [aria-pressed="true"], [data-color], .color-remove):hover { background-color: var(--lit); border-color: var(--accent); }
+  button:not(:disabled, .primary, .handle, #month, [aria-pressed="true"], [data-color], #color-edit):hover { background-color: var(--lit); border-color: var(--accent); }
   .primary:not(:disabled):hover { background-color: var(--lit-fill); }
   #month:hover, button.handle:hover .icon { color: var(--accent); stroke: var(--accent); }
   .swatches button:hover, dialog .own-color:hover { translate: 0 -2px; }
