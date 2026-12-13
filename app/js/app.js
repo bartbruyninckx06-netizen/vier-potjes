@@ -283,11 +283,36 @@ $('form').addEventListener('submit', async event => {
   }
 });
 
-$('delete').addEventListener('click', () => $('delete-dialog').showModal());
-$('delete-no').addEventListener('click', () => $('delete-dialog').close());
+// Het vraagvenster schuift van onderen in beeld en op dezelfde manier weer weg.
+let sheetClosing = false;
+function slideSheet(open) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return [];
+  const sheet = $('delete-dialog');
+  const timing = {duration: open ? 300 : 220, easing: open ? 'cubic-bezier(.2, .8, .2, 1)' : 'ease-in', fill: open ? 'none' : 'forwards'};
+  const inOrOut = frames => open ? frames : [...frames].reverse();
+  return [
+    sheet.animate(inOrOut([{transform: 'translateY(100%)'}, {transform: 'none'}]), timing),
+    sheet.animate(inOrOut([{opacity: 0}, {opacity: 1}]), {...timing, pseudoElement: '::backdrop'}),
+  ];
+}
+// Geeft false als er al gesloten wordt, zodat dubbel tikken niets twee keer doet.
+async function closeSheet() {
+  const sheet = $('delete-dialog');
+  if (!sheet.open || sheetClosing) return false;
+  sheetClosing = true;
+  const moves = slideSheet(false);
+  await Promise.all(moves.map(move => move.finished));
+  sheet.close();
+  moves.forEach(move => move.cancel());
+  sheetClosing = false;
+  return true;
+}
+$('delete').addEventListener('click', () => { $('delete-dialog').showModal(); slideSheet(true); });
+$('delete-no').addEventListener('click', closeSheet);
+$('delete-dialog').addEventListener('cancel', event => { event.preventDefault(); closeSheet(); });
 $('delete-yes').addEventListener('click', async () => {
   // Eerst het vraagvenster dicht: een foutmelding komt in het formulier eronder.
-  $('delete-dialog').close();
+  if (!(await closeSheet())) return;
   if (await write(() => store.remove(state.editing.id), 'Verwijderen is niet gelukt.')) $('form-dialog').close();
 });
 $('cancel').addEventListener('click', () => $('form-dialog').close());
