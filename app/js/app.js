@@ -235,7 +235,7 @@ let ownColors = [];
 let editing = false;
 const PENCIL = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>';
 function renderSwatches() {
-  $('swatches').querySelectorAll('[data-color]').forEach(b => b.remove());
+  $('swatches').querySelectorAll(':scope > :not(#color-own)').forEach(b => b.remove());
   if (ownColors.length === 0) editing = false;
   const all = [...COLORS, ...ownColors.map(color => [`Eigen kleur ${color}`, color])];
   $('color-own').before(...all.map(([name, color]) => {
@@ -245,12 +245,10 @@ function renderSwatches() {
     button.dataset.color = color;
     button.style.background = color;
     button.setAttribute('aria-label', name);
-    if (ownColors.includes(color)) holdToRemove(button, color);
-    else button.addEventListener('click', () => chooseColor(color));
+    button.addEventListener('click', () => chooseColor(color));
     return button;
   }));
-  $('color-hint').hidden = ownColors.length === 0;
-  $('color-hint').textContent = editing ? 'Tik op een eigen kleur om ze aan te passen.' : 'Houd een eigen kleur ingedrukt om ze te verwijderen.';
+  $('color-hint').hidden = !editing;
   $('color-edit').hidden = ownColors.length === 0;
   $('color-edit').setAttribute('aria-pressed', String(editing));
   // Staat de lijst opnieuw, dan klopt ook weer welk bolletje ingedrukt is.
@@ -271,7 +269,15 @@ function editSwatch(color) {
   input.addEventListener('change', () => changeColor(color, input.value));
   label.append(input);
   label.insertAdjacentHTML('beforeend', PENCIL);
-  return label;
+  const remove = element('button', '✕');
+  remove.type = 'button';
+  remove.className = 'color-remove';
+  remove.setAttribute('aria-label', `Kleur ${color} verwijderen`);
+  remove.addEventListener('click', () => removeColor(color));
+  const box = element('span');
+  box.className = 'own-edit';
+  box.append(label, remove);
+  return box;
 }
 function changeColor(old, color) {
   ownColors = replaceColor(ownColors, old, color, fixedColors);
@@ -285,38 +291,6 @@ function setEditing(on) {
   editing = on;
   renderSwatches();
 }
-// Een eigen kleur: tikken kiest ze, ingedrukt houden (of rechtsklikken, of Delete) toont een kruisje.
-function holdToRemove(button, color) {
-  let timer, held = false;
-  const arm = () => {
-    clearTimeout(timer);
-    disarmColors();
-    button.classList.add('removing');
-    button.textContent = '✕';
-    button.style.color = textOn(color);
-    button.setAttribute('aria-label', `Kleur ${color} verwijderen`);
-  };
-  button.addEventListener('pointerdown', event => {
-    held = false;
-    if (event.button === 0) timer = setTimeout(() => { held = true; arm(); }, 500);
-  });
-  for (const type of ['pointerup', 'pointerleave', 'pointercancel']) button.addEventListener(type, () => clearTimeout(timer));
-  button.addEventListener('contextmenu', event => { event.preventDefault(); held = true; arm(); });
-  button.addEventListener('keydown', event => { if (event.key === 'Delete') arm(); });
-  button.addEventListener('click', () => {
-    // De klik die bij het loslaten hoort, telt niet mee.
-    if (held) { held = false; return; }
-    if (!button.classList.contains('removing')) return chooseColor(color);
-    removeColor(color);
-  });
-}
-function disarmColors() {
-  for (const button of $('swatches').querySelectorAll('.removing')) {
-    button.classList.remove('removing');
-    button.textContent = '';
-    button.setAttribute('aria-label', `Eigen kleur ${button.dataset.color}`);
-  }
-}
 function removeColor(color) {
   const active = $('color').value === color;
   ownColors = ownColors.filter(c => c !== color);
@@ -324,9 +298,8 @@ function removeColor(color) {
   renderSwatches();
   // Anders komt de kleur bij de volgende start terug in de lijst.
   if (active) chooseColor(fixedColors[0]);
-  $('color-own').focus();
+  (ownColors.length ? $('color-edit') : $('color-own')).focus();
 }
-document.addEventListener('pointerdown', event => { if (!event.target.closest('.removing')) disarmColors(); });
 $('settings-dialog').addEventListener('close', () => setEditing(false));
 $('color-edit').addEventListener('click', () => setEditing(!editing));
 // Zet een eigen kleur als bolletje in de lijst en bewaart ze op dit toestel.
