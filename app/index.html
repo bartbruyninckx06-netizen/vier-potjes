@@ -84,7 +84,10 @@
       <option value="light">Licht</option>
     </select>
   </label>
-  <p>Kleur</p>
+  <div class="color-head">
+    <p>Kleur</p>
+    <button type="button" id="color-edit" aria-label="Eigen kleuren aanpassen" title="Eigen kleuren aanpassen" aria-pressed="false" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button>
+  </div>
   <div id="swatches" class="swatches">
     <label id="color-own" class="own-color" title="Eigen kleur"><input id="color" type="color" value="#5cff4a" aria-label="Eigen kleur"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></label>
   </div>

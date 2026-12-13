@@ -1,5 +1,5 @@
 import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, yearOverview, isColor, textOn, ICONS, potIcon, moved, matchesSearch, dropIndex, iconGroups, sharesDiffer, replacePots,
-  isValidDate, todayISO, shiftMonth, entriesIn, formatEuro, nextOrder, addColor} from './calc.js';
+  isValidDate, todayISO, shiftMonth, entriesIn, formatEuro, nextOrder, addColor, replaceColor} from './calc.js';
 import {connect, toBackup, fromBackup} from './store.js';
 
 const $ = id => document.getElementById(id);
@@ -216,8 +216,11 @@ function applyColor(color) {
   document.documentElement.style.setProperty('--base', color);
   document.documentElement.style.setProperty('--on-accent', textOn(color));
   $('color').value = color;
-  const buttons = [...$('swatches').querySelectorAll('button')];
-  for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.color === color));
+  const buttons = [...$('swatches').querySelectorAll('[data-color]')];
+  for (const button of buttons) {
+    if (button.tagName === 'BUTTON') button.setAttribute('aria-pressed', String(button.dataset.color === color));
+    else button.classList.toggle('current', button.dataset.color === color);
+  }
   // Past de kleur bij geen vast bolletje, dan krijgt het plusje die kleur.
   $('color-own').classList.toggle('chosen', !buttons.some(b => b.dataset.color === color));
 }
@@ -229,10 +232,14 @@ function chooseColor(color) {
 const OWN_KEY = 'vier-potjes-eigen-kleuren';
 const fixedColors = COLORS.map(([, color]) => color);
 let ownColors = [];
+let editing = false;
+const PENCIL = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>';
 function renderSwatches() {
-  $('swatches').querySelectorAll('button').forEach(b => b.remove());
+  $('swatches').querySelectorAll('[data-color]').forEach(b => b.remove());
+  if (ownColors.length === 0) editing = false;
   const all = [...COLORS, ...ownColors.map(color => [`Eigen kleur ${color}`, color])];
   $('color-own').before(...all.map(([name, color]) => {
+    if (editing && ownColors.includes(color)) return editSwatch(color);
     const button = element('button');
     button.type = 'button';
     button.dataset.color = color;
@@ -243,8 +250,40 @@ function renderSwatches() {
     return button;
   }));
   $('color-hint').hidden = ownColors.length === 0;
+  $('color-hint').textContent = editing ? 'Tik op een eigen kleur om ze aan te passen.' : 'Houd een eigen kleur ingedrukt om ze te verwijderen.';
+  $('color-edit').hidden = ownColors.length === 0;
+  $('color-edit').setAttribute('aria-pressed', String(editing));
   // Staat de lijst opnieuw, dan klopt ook weer welk bolletje ingedrukt is.
   applyColor($('color').value);
+}
+// In de aanpasstand ligt er een onzichtbaar kleurveld op elke eigen kleur.
+function editSwatch(color) {
+  const label = element('label');
+  label.className = 'edit-own';
+  label.dataset.color = color;
+  label.style.background = color;
+  label.style.color = textOn(color);
+  label.title = 'Kleur aanpassen';
+  const input = element('input');
+  input.type = 'color';
+  input.value = color;
+  input.setAttribute('aria-label', `Kleur ${color} aanpassen`);
+  input.addEventListener('change', () => changeColor(color, input.value));
+  label.append(input);
+  label.insertAdjacentHTML('beforeend', PENCIL);
+  return label;
+}
+function changeColor(old, color) {
+  ownColors = replaceColor(ownColors, old, color, fixedColors);
+  try { localStorage.setItem(OWN_KEY, JSON.stringify(ownColors)); } catch {}
+  editing = false;
+  renderSwatches();
+  chooseColor(color);
+  $('color-edit').focus();
+}
+function setEditing(on) {
+  editing = on;
+  renderSwatches();
 }
 // Een eigen kleur: tikken kiest ze, ingedrukt houden (of rechtsklikken, of Delete) toont een kruisje.
 function holdToRemove(button, color) {
@@ -288,7 +327,8 @@ function removeColor(color) {
   $('color-own').focus();
 }
 document.addEventListener('pointerdown', event => { if (!event.target.closest('.removing')) disarmColors(); });
-$('settings-dialog').addEventListener('close', disarmColors);
+$('settings-dialog').addEventListener('close', () => setEditing(false));
+$('color-edit').addEventListener('click', () => setEditing(!editing));
 // Zet een eigen kleur als bolletje in de lijst en bewaart ze op dit toestel.
 function keepColor(color) {
   ownColors = addColor(ownColors, color, fixedColors);

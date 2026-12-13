@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {addColor} from '../app/js/calc.js';
+import {addColor, replaceColor} from '../app/js/calc.js';
 
 const fixed = ['#5cff4a', '#3b9dff'];
 
@@ -19,4 +19,15 @@ test('hoogstens twaalf, de oudste valt weg', () => {
   assert.equal(next.length, 12);
   assert.equal(next[0], full[1]);
   assert.equal(next[11], '#ffffff');
+});
+test('een eigen kleur aanpassen houdt haar plaats', () => {
+  const list = ['#111111', '#222222', '#333333'];
+  assert.deepEqual(replaceColor(list, '#222222', '#ABCDEF', fixed), ['#111111', '#abcdef', '#333333']);
+  assert.deepEqual(replaceColor(list, '#222222', '#222222', fixed), list);
+});
+test('aanpassen naar een kleur die er al is, maakt geen dubbel', () => {
+  const list = ['#111111', '#222222'];
+  assert.deepEqual(replaceColor(list, '#222222', '#111111', fixed), ['#111111']);
+  assert.deepEqual(replaceColor(list, '#222222', '#3b9dff', fixed), ['#111111']);
+  assert.deepEqual(replaceColor(list, '#222222', 'rood', fixed), list);
 });

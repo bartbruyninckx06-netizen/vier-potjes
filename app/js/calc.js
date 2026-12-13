@@ -160,6 +160,12 @@ export function nextOrder(shown, random = Math.random) {
 }
 
 export const isColor = s => typeof s === 'string' && /^#[0-9a-f]{6}$/i.test(s);
+// Een eigen kleur aanpassen: op dezelfde plaats, of weg als de nieuwe er al is.
+export function replaceColor(list, old, color, fixed) {
+  if (!isColor(color) || color.toLowerCase() === old) return list;
+  const next = color.toLowerCase();
+  return fixed.includes(next) || list.includes(next) ? list.filter(c => c !== old) : list.map(c => c === old ? next : c);
+}
 // De zelf toegevoegde kleuren: zonder dubbels of vaste kleuren, en hoogstens twaalf.
 export function addColor(list, color, fixed) {
   if (!isColor(color)) return list;

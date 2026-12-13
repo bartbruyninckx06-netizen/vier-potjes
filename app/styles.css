@@ -122,6 +122,15 @@ select option { background: var(--bg); color: var(--text); }
 dialog .swatches button { width: 44px; height: 44px; margin: 0; padding: 0; border-radius: 50%; }
 dialog .swatches button[aria-pressed="true"] { outline: 3px solid var(--text); outline-offset: 2px; }
 dialog .swatches button { font-size: 1.1rem; line-height: 1; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.color-head { display: flex; align-items: center; gap: .6rem; margin-top: .5rem; }
+.color-head p { margin: 0; }
+dialog #color-edit { display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; margin: 0; padding: 0; border-radius: 50%; }
+dialog #color-edit[hidden] { display: none; }
+dialog #color-edit[aria-pressed="true"] { background: var(--base); border-color: var(--base); color: var(--on-accent); }
+dialog .edit-own { position: relative; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; border-radius: 50%; cursor: pointer; }
+dialog .edit-own.current { outline: 3px solid var(--text); outline-offset: 2px; }
+dialog .edit-own:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.edit-own input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
 .hint { margin: 0; font-size: .85rem; opacity: .75; }
 /* Eigen kleur: een bolletje met een plusje; het kleurveld ligt er onzichtbaar bovenop. */
 dialog .own-color { position: relative; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; border: 1.5px dashed var(--accent); border-radius: 50%; color: var(--accent); cursor: pointer; }
