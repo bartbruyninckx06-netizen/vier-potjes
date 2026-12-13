@@ -1,5 +1,5 @@
 import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, yearOverview, isColor, textOn, ICONS, potIcon, moved, matchesSearch, dropIndex, iconGroups, sharesDiffer, replacePots,
-  isValidDate, todayISO, shiftMonth, entriesIn, formatEuro, nextOrder, addColor, replaceColor} from './calc.js';
+  isValidDate, todayISO, shiftMonth, entriesIn, formatEuro, nextOrder, addColor, replaceColor, hsvToHex, hexToHsv} from './calc.js';
 import {connect, toBackup, fromBackup} from './store.js';
 
 const $ = id => document.getElementById(id);
@@ -212,17 +212,19 @@ $('theme').addEventListener('change', () => {
 const COLOR_KEY = 'vier-potjes-kleur';
 const COLORS = [['Groen', '#5cff4a'], ['Blauw', '#3b9dff'], ['Paars', '#9b6bff'], ['Roze', '#ff5fa8'], ['Oranje', '#ff9f1c'], ['Rood', '#ff4d4d']];
 
-function applyColor(color) {
+let currentColor = COLORS[0][1];
+function showColor(color) {
   document.documentElement.style.setProperty('--base', color);
   document.documentElement.style.setProperty('--on-accent', textOn(color));
-  $('color').value = color;
+}
+function applyColor(color) {
+  currentColor = color;
+  showColor(color);
   const buttons = [...$('swatches').querySelectorAll('[data-color]')];
   for (const button of buttons) {
-    if (button.tagName === 'BUTTON') button.setAttribute('aria-pressed', String(button.dataset.color === color));
-    else button.classList.toggle('current', button.dataset.color === color);
+    if (button.classList.contains('edit-own')) button.classList.toggle('current', button.dataset.color === color);
+    else button.setAttribute('aria-pressed', String(button.dataset.color === color));
   }
-  // Past de kleur bij geen vast bolletje, dan krijgt het plusje die kleur.
-  $('color-own').classList.toggle('chosen', !buttons.some(b => b.dataset.color === color));
 }
 function chooseColor(color) {
   applyColor(color);
@@ -251,23 +253,19 @@ function renderSwatches() {
   $('color-edit').hidden = ownColors.length === 0;
   $('color-edit').setAttribute('aria-pressed', String(editing));
   // Staat de lijst opnieuw, dan klopt ook weer welk bolletje ingedrukt is.
-  applyColor($('color').value);
+  applyColor(currentColor);
 }
-// In de aanpasstand ligt er een onzichtbaar kleurveld op elke eigen kleur.
+// In de aanpasstand opent een eigen kleur het kleurvenster.
 function editSwatch(color) {
-  const label = element('label');
-  label.className = 'edit-own';
-  label.dataset.color = color;
-  label.style.background = color;
-  label.style.color = textOn(color);
-  label.title = 'Kleur aanpassen';
-  const input = element('input');
-  input.type = 'color';
-  input.value = color;
-  input.setAttribute('aria-label', `Kleur ${color} aanpassen`);
-  input.addEventListener('change', () => changeColor(color, input.value));
-  label.append(input);
-  label.insertAdjacentHTML('beforeend', PENCIL);
+  const swatch = element('button');
+  swatch.type = 'button';
+  swatch.className = 'edit-own';
+  swatch.dataset.color = color;
+  swatch.style.background = color;
+  swatch.title = 'Kleur aanpassen';
+  swatch.setAttribute('aria-label', `Kleur ${color} aanpassen`);
+  swatch.insertAdjacentHTML('beforeend', PENCIL);
+  swatch.addEventListener('click', () => openPicker(color));
   const remove = element('button', '✕');
   remove.type = 'button';
   remove.className = 'color-remove';
@@ -275,7 +273,7 @@ function editSwatch(color) {
   remove.addEventListener('click', () => removeColor(color));
   const box = element('span');
   box.className = 'own-edit';
-  box.append(label, remove);
+  box.append(swatch, remove);
   return box;
 }
 function changeColor(old, color) {
@@ -296,7 +294,7 @@ function setEditing(on) {
   });
 }
 function removeColor(color) {
-  const active = $('color').value === color;
+  const active = currentColor === color;
   ownColors = ownColors.filter(c => c !== color);
   try { localStorage.setItem(OWN_KEY, JSON.stringify(ownColors)); } catch {}
   renderSwatches();
@@ -325,9 +323,64 @@ try {
 // Een eigen kleur van vroeger hoort ook in de lijst.
 keepColor(color);
 applyColor(color);
-// Tijdens het schuiven alleen tonen; pas de gekozen kleur komt in de lijst.
-$('color').addEventListener('input', () => chooseColor($('color').value));
-$('color').addEventListener('change', () => { keepColor($('color').value); chooseColor($('color').value); });
+// Het eigen kleurvenster. Tijdens het kiezen verandert de app mee; pas het vinkje bewaart.
+let picker = {old: null, h: 0, s: 0, v: 0};
+const clamp = n => Math.min(1, Math.max(0, n));
+function drawPicker() {
+  const {h, s, v} = picker;
+  const hex = hsvToHex(h, s, v);
+  $('color-field').style.setProperty('--hue', h);
+  $('color-knob').style.left = `${s * 100}%`;
+  $('color-knob').style.top = `${(1 - v) * 100}%`;
+  $('color-knob').style.background = hex;
+  $('color-hue').value = Math.round(h);
+  $('color-code').textContent = hex.toUpperCase();
+  $('color-field').setAttribute('aria-valuenow', Math.round(s * 100));
+  $('color-field').setAttribute('aria-valuetext', `felheid ${Math.round(s * 100)}%, helderheid ${Math.round(v * 100)}%`);
+  showColor(hex);
+}
+function openPicker(old = null) {
+  picker = {old, ...hexToHsv(old ?? currentColor)};
+  $('color-title').textContent = old ? 'Kleur aanpassen' : 'Nieuwe kleur';
+  drawPicker();
+  $('color-dialog').showModal();
+}
+function pointTo(event) {
+  const box = $('color-field').getBoundingClientRect();
+  picker.s = clamp((event.clientX - box.left) / box.width);
+  picker.v = 1 - clamp((event.clientY - box.top) / box.height);
+  drawPicker();
+}
+$('color-field').addEventListener('pointerdown', event => {
+  $('color-field').setPointerCapture(event.pointerId);
+  pointTo(event);
+});
+$('color-field').addEventListener('pointermove', event => {
+  if ($('color-field').hasPointerCapture(event.pointerId)) pointTo(event);
+});
+$('color-field').addEventListener('keydown', event => {
+  const step = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1]}[event.key];
+  if (!step) return;
+  event.preventDefault();
+  const size = event.shiftKey ? .1 : .02;
+  picker.s = clamp(picker.s + step[0] * size);
+  picker.v = clamp(picker.v + step[1] * size);
+  drawPicker();
+});
+$('color-hue').addEventListener('input', () => { picker.h = Number($('color-hue').value); drawPicker(); });
+$('color-own').addEventListener('click', () => openPicker());
+$('color-cancel').addEventListener('click', () => $('color-dialog').close());
+// Zonder vinkje sluiten (kruisje of Escape) zet de vorige kleur terug.
+$('color-dialog').addEventListener('close', () => showColor(currentColor));
+$('color-ok').addEventListener('click', () => {
+  const {old, h, s, v} = picker;
+  const hex = hsvToHex(h, s, v);
+  currentColor = hex;
+  $('color-dialog').close();
+  if (old) return changeColor(old, hex);
+  keepColor(hex);
+  chooseColor(hex);
+});
 
 $('export').addEventListener('click', async () => {
   try {

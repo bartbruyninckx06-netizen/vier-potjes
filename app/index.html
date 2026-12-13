@@ -89,7 +89,20 @@
     <button type="button" id="color-edit" aria-label="Eigen kleuren aanpassen" title="Eigen kleuren aanpassen" aria-pressed="false" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button>
   </div>
   <div id="swatches" class="swatches">
-    <label id="color-own" class="own-color" title="Eigen kleur"><input id="color" type="color" value="#5cff4a" aria-label="Eigen kleur"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></label>
+    <button type="button" id="color-own" class="own-color" title="Eigen kleur" aria-label="Eigen kleur"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+</dialog>
+
+<dialog id="color-dialog" aria-labelledby="color-title">
+  <div class="dialog-head">
+    <h2 id="color-title">Nieuwe kleur</h2>
+    <button id="color-cancel" class="close" type="button" aria-label="Annuleren">✕</button>
+  </div>
+  <div id="color-field" class="color-field" role="slider" tabindex="0" aria-label="Felheid en helderheid, gebruik de pijltjestoetsen"><span id="color-knob"></span></div>
+  <input id="color-hue" class="color-hue" type="range" min="0" max="359" aria-label="Tint">
+  <div class="color-result">
+    <span id="color-code"></span>
+    <button id="color-ok" class="primary" type="button" aria-label="Deze kleur kiezen" title="Deze kleur kiezen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></button>
   </div>
 </dialog>
 

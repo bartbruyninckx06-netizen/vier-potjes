@@ -135,15 +135,10 @@ dialog #color-edit { background-color: var(--base); border-color: var(--base); }
 #color-edit .icon, .edit-own .icon { stroke: #fff; filter: drop-shadow(0 0 2px rgb(0 0 0 / .55)); }
 dialog #color-edit[hidden] { display: none; }
 dialog #color-edit[aria-pressed="true"] { outline: 3px solid var(--text); outline-offset: 2px; }
-dialog .edit-own { position: relative; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; border-radius: 50%; cursor: pointer; }
+dialog .edit-own { position: relative; display: grid; place-items: center; border: 0; cursor: pointer; }
 dialog .edit-own.current { outline: 3px solid var(--text); outline-offset: 2px; }
-dialog .edit-own:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
-.edit-own input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
 /* Eigen kleur: een bolletje met een plusje; het kleurveld ligt er onzichtbaar bovenop. */
-dialog .own-color { position: relative; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; border: 1.5px dashed var(--accent); border-radius: 50%; color: var(--accent); cursor: pointer; }
-.own-color input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
-dialog .own-color.chosen { border: 0; background: var(--base); color: var(--on-accent); outline: 3px solid var(--text); outline-offset: 2px; }
-.own-color:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+dialog .own-color { display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 1.5px dashed var(--accent); border-radius: 50%; color: var(--accent); cursor: pointer; }
 /* Eigen iconen (tandwiel en hoekpijl), in de kleur van de app. */
 .icon { display: block; margin: 0 auto; width: 1.5rem; height: 1.5rem; fill: none; stroke: var(--icon); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 button.back .icon { display: inline-block; margin: 0; width: 1.1rem; height: 1.1rem; vertical-align: -.2rem; }
@@ -230,7 +225,7 @@ button:not(:disabled, .primary, .handle, #month, [aria-pressed="true"], [data-co
   button:not(:disabled, .primary, .handle, #month, [aria-pressed="true"], [data-color], #color-edit):hover { background-color: var(--lit); border-color: var(--accent); }
   .primary:not(:disabled):hover { background-color: var(--lit-fill); }
   #month:hover, button.handle:hover .icon { color: var(--accent); stroke: var(--accent); }
-  .swatches button:hover, dialog .own-color:hover { translate: 0 -2px; }
+  .swatches button:hover { translate: 0 -2px; }
   #add:not(:disabled):hover, #suggestion-buttons button:hover, dialog .dialog-bar #pot-add:not(:disabled):hover, #add:hover { translate: 0 -3px; box-shadow: 0 5px 0 var(--lift); }
 }
 /* Aanpasstand openen: het bolletje veert, daarna springen potlood en kruisje tevoorschijn. */
@@ -240,3 +235,15 @@ button:not(:disabled, .primary, .handle, #month, [aria-pressed="true"], [data-co
 }
 @keyframes plop { 35% { scale: .7; } }
 @keyframes plop-in { from { opacity: 0; scale: 0; } }
+/* Eigen kleurvenster: kleurvlak, tintbalk en een vinkje in de gekozen kleur. */
+.color-field { position: relative; height: 12rem; margin: .25rem 12px 1.25rem; border-radius: 1rem; cursor: crosshair; touch-action: none;
+  background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, hsl(var(--hue, 0) 100% 50%)); }
+#color-knob { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 1px 6px rgb(0 0 0 / .45); pointer-events: none; }
+input.color-hue { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 16px; min-height: 0; margin: 0 0 1.25rem; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+.color-hue::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border: 3px solid #fff; border-radius: 50%; background: transparent; box-shadow: 0 1px 6px rgb(0 0 0 / .45); }
+.color-hue::-moz-range-thumb { width: 22px; height: 22px; border: 3px solid #fff; border-radius: 50%; background: transparent; box-shadow: 0 1px 6px rgb(0 0 0 / .45); }
+.color-result { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+#color-code { padding: .4rem .9rem; border: 1px solid var(--edge); border-radius: 999px; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+dialog #color-ok { display: grid; place-items: center; width: 56px; height: 56px; margin: 0; padding: 0; border-radius: 50%; }
+#color-ok .icon { width: 1.8rem; height: 1.8rem; stroke: var(--on-accent); stroke-width: 3; }

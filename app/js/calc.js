@@ -160,6 +160,20 @@ export function nextOrder(shown, random = Math.random) {
 }
 
 export const isColor = s => typeof s === 'string' && /^#[0-9a-f]{6}$/i.test(s);
+// Voor het kleurvenster: tint (0-360), felheid en helderheid (0-1) naar hex en terug.
+export function hsvToHex(h, s, v) {
+  const part = n => {
+    const k = (n + h / 60) % 6;
+    return Math.round(255 * v * (1 - s * Math.max(0, Math.min(k, 4 - k, 1)))).toString(16).padStart(2, '0');
+  };
+  return `#${part(5)}${part(3)}${part(1)}`;
+}
+export function hexToHsv(hex) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b), diff = max - Math.min(r, g, b);
+  const h = !diff ? 0 : max === r ? (g - b) / diff : max === g ? (b - r) / diff + 2 : (r - g) / diff + 4;
+  return {h: (h * 60 + 360) % 360, s: max ? diff / max : 0, v: max};
+}
 // Een eigen kleur aanpassen: op dezelfde plaats, of weg als de nieuwe er al is.
 export function replaceColor(list, old, color, fixed) {
   if (!isColor(color) || color.toLowerCase() === old) return list;
