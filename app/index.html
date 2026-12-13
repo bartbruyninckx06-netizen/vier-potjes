@@ -69,7 +69,9 @@
     </div>
     <label>Naam<input id="description" maxlength="100" autocomplete="off"></label>
     <label>Bedrag (€)<input id="amount" inputmode="decimal" autocomplete="off"></label>
-    <label>Datum<input id="date" type="date"></label>
+    <span class="label" id="date-label">Datum</span>
+    <button type="button" id="date-open" aria-labelledby="date-label date-text"><span id="date-text"></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1zM4 10.5h16M8.5 4v4M15.5 4v4"/></svg></button>
+    <input id="date" type="hidden">
     <p id="form-error" role="alert"></p>
     <button type="submit" id="save" class="primary">Opslaan</button>
   </form>
@@ -137,6 +139,15 @@
     <span id="color-code"></span>
     <button id="color-ok" class="primary" type="button" aria-label="Deze kleur kiezen" title="Deze kleur kiezen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></button>
   </div>
+</dialog>
+
+<dialog id="date-dialog" aria-label="Kies een datum">
+  <div class="month">
+    <button id="date-prev" type="button" aria-label="Vorige maand"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+    <h2 id="date-month"></h2>
+    <button id="date-next" type="button" aria-label="Volgende maand"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
+  </div>
+  <div id="date-grid"></div>
 </dialog>
 
 <dialog id="delete-dialog" aria-labelledby="delete-question">

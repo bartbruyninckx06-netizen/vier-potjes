@@ -1,5 +1,5 @@
 import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, yearOverview, isColor, textOn, ICONS, potIcon, moved, matchesSearch, dropIndex, iconGroups, sharesDiffer, replacePots,
-  isValidDate, todayISO, shiftMonth, entriesIn, formatEuro, nextOrder, addColor, replaceColor, hsvToHex, hexToHsv, repeatable, cardRows, spentIn, goalInfo} from './calc.js';
+  isValidDate, todayISO, shiftMonth, entriesIn, formatEuro, nextOrder, addColor, replaceColor, hsvToHex, hexToHsv, repeatable, cardRows, spentIn, goalInfo, calendarDays} from './calc.js';
 import {connect, toBackup, fromBackup} from './store.js';
 
 const $ = id => document.getElementById(id);
@@ -11,6 +11,7 @@ let store = null;
 let downloads = null;
 
 const monthName = new Intl.DateTimeFormat('nl-BE', {month: 'long', year: 'numeric'});
+const longDate = new Intl.DateTimeFormat('nl-BE', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'});
 const shortMonth = new Intl.DateTimeFormat('nl-BE', {month: 'short'});
 const dayName = new Intl.DateTimeFormat('nl-BE', {day: '2-digit', month: '2-digit'});
 const asDate = iso => new Date(`${iso}T12:00:00`);
@@ -233,6 +234,7 @@ function openForm(entry, kind = 'income') {
   $('form-title').textContent = entry ? `${what} wijzigen` : `${what} toevoegen`;
   $('amount').value = entry ? (entry.cents / 100).toFixed(2).replace('.', ',') : '';
   $('date').value = entry ? entry.date : todayISO();
+  showDate();
   $('description').value = entry ? entry.description : '';
   $('form-error').textContent = '';
   $('delete').hidden = !entry;
@@ -283,11 +285,10 @@ $('form').addEventListener('submit', async event => {
   }
 });
 
-// Het vraagvenster schuift van onderen in beeld en op dezelfde manier weer weg.
-let sheetClosing = false;
-function slideSheet(open) {
+// Vensters die van onderen in beeld schuiven en op dezelfde manier weer weggaan.
+const closingSheets = new Set();
+function slideSheet(sheet, open) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return [];
-  const sheet = $('delete-dialog');
   const timing = {duration: open ? 300 : 220, easing: open ? 'cubic-bezier(.2, .8, .2, 1)' : 'ease-in', fill: open ? 'none' : 'forwards'};
   const inOrOut = frames => open ? frames : [...frames].reverse();
   return [
@@ -295,24 +296,67 @@ function slideSheet(open) {
     sheet.animate(inOrOut([{opacity: 0}, {opacity: 1}]), {...timing, pseudoElement: '::backdrop'}),
   ];
 }
+function openSheet(sheet) {
+  sheet.showModal();
+  slideSheet(sheet, true);
+}
 // Geeft false als er al gesloten wordt, zodat dubbel tikken niets twee keer doet.
-async function closeSheet() {
-  const sheet = $('delete-dialog');
-  if (!sheet.open || sheetClosing) return false;
-  sheetClosing = true;
-  const moves = slideSheet(false);
+async function closeSheet(sheet) {
+  if (!sheet.open || closingSheets.has(sheet)) return false;
+  closingSheets.add(sheet);
+  const moves = slideSheet(sheet, false);
   await Promise.all(moves.map(move => move.finished));
   sheet.close();
   moves.forEach(move => move.cancel());
-  sheetClosing = false;
+  closingSheets.delete(sheet);
   return true;
 }
-$('delete').addEventListener('click', () => { $('delete-dialog').showModal(); slideSheet(true); });
-$('delete-no').addEventListener('click', closeSheet);
-$('delete-dialog').addEventListener('cancel', event => { event.preventDefault(); closeSheet(); });
+for (const sheet of [$('delete-dialog'), $('date-dialog')]) {
+  sheet.addEventListener('cancel', event => { event.preventDefault(); closeSheet(sheet); });
+}
+$('delete').addEventListener('click', () => openSheet($('delete-dialog')));
+$('delete-no').addEventListener('click', () => closeSheet($('delete-dialog')));
+
+// Het datumveld is een knop met een eigen kalender; #date onthoudt de gekozen dag.
+let calendarMonth = '';
+function showDate() {
+  $('date-text').textContent = longDate.format(asDate($('date').value));
+}
+function renderCalendar() {
+  $('date-month').textContent = monthName.format(asDate(`${calendarMonth}-01`));
+  const {blank, days} = calendarDays(calendarMonth);
+  const today = todayISO();
+  $('date-grid').replaceChildren(
+    ...['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'].map(day => element('span', day)),
+    ...Array.from({length: blank}, () => element('i')),
+    ...days.map(day => {
+      const button = element('button', String(Number(day.slice(8))));
+      button.type = 'button';
+      button.setAttribute('aria-label', longDate.format(asDate(day)));
+      button.setAttribute('aria-pressed', String(day === $('date').value));
+      if (day === today) button.setAttribute('aria-current', 'date');
+      button.addEventListener('click', () => {
+        $('date').value = day;
+        showDate();
+        closeSheet($('date-dialog'));
+      });
+      return button;
+    }));
+}
+$('date-open').addEventListener('click', () => {
+  calendarMonth = $('date').value.slice(0, 7);
+  renderCalendar();
+  openSheet($('date-dialog'));
+});
+$('date-prev').addEventListener('click', () => { calendarMonth = shiftMonth(calendarMonth, -1); renderCalendar(); });
+$('date-next').addEventListener('click', () => { calendarMonth = shiftMonth(calendarMonth, 1); renderCalendar(); });
+// Een tik naast de kalender sluit haar.
+$('date-dialog').addEventListener('click', event => {
+  if (event.target === $('date-dialog') && event.clientY < $('date-dialog').getBoundingClientRect().top) closeSheet($('date-dialog'));
+});
 $('delete-yes').addEventListener('click', async () => {
   // Eerst het vraagvenster dicht: een foutmelding komt in het formulier eronder.
-  if (!(await closeSheet())) return;
+  if (!(await closeSheet($('delete-dialog')))) return;
   if (await write(() => store.remove(state.editing.id), 'Verwijderen is niet gelukt.')) $('form-dialog').close();
 });
 $('cancel').addEventListener('click', () => $('form-dialog').close());

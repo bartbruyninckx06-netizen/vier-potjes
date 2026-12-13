@@ -305,5 +305,13 @@ export function repeatable(entries, month, today) {
   return {cents: last.cents, description: last.description, date};
 }
 
+// De dagen van een maand, met het aantal lege vakjes ervoor (de week begint op maandag).
+export function calendarDays(month) {
+  const [year, m] = month.split('-').map(Number);
+  const blank = (new Date(Date.UTC(year, m - 1, 1)).getUTCDay() + 6) % 7;
+  const count = new Date(Date.UTC(year, m, 0)).getUTCDate();
+  return {blank, days: Array.from({length: count}, (_, i) => `${month}-${pad(i + 1)}`)};
+}
+
 const euro = new Intl.NumberFormat('nl-BE', {style: 'currency', currency: 'EUR'});
 export const formatEuro = cents => euro.format(cents / 100);
