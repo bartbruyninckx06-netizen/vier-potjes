@@ -350,7 +350,15 @@ $('scope-new').addEventListener('click', () => applyPots(false));
 $('scope-all').addEventListener('click', () => potsStep('confirm'));
 $('scope-yes').addEventListener('click', () => applyPots(true));
 $('scope-no').addEventListener('click', () => potsStep('scope'));
-$('pots-cancel').addEventListener('click', () => $('pots-dialog').close());
+// Eén stap terug: van de bevestiging naar de vraag, van de vraag naar de potjes, en dan naar de instellingen.
+$('pots-back').addEventListener('click', () => {
+  if (!$('scope-confirm').hidden) potsStep('scope');
+  else if (!$('scope').hidden) potsStep('edit');
+  else {
+    $('pots-dialog').close();
+    $('settings-dialog').showModal();
+  }
+});
 
 function onData({entries, settings, settingsBroken, ready, skipped}) {
   state.entries = entries;
