@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {DEFAULT_SETTINGS, split, totals, potRows, potsError, sharesDiffer, replacePots} from '../app/js/calc.js';
+import {DEFAULT_SETTINGS, split, totals, potRows, potsError, sharesDiffer, replacePots, suggestions} from '../app/js/calc.js';
 import {connect, toBackup, fromBackup} from '../app/js/store.js';
 import {createFakeClaude} from '../tools/fake-claude.js';
 
@@ -61,4 +61,8 @@ test('reservekopie bevat de potjes en oude kopieën werken nog', () => {
   assert.equal(v1.entries[0].parts.length, 4);
   assert.equal(fromBackup(toBackup([{...neu, parts: [{id: 'a', percent: 50}]}], settings)), null);
   assert.equal(fromBackup(toBackup([neu], {pots: [], oldNames: {}})), null);
+});
+test('stelt drie potjes voor en laat bestaande namen weg', () => {
+  assert.deepEqual(suggestions(DEFAULT_SETTINGS.pots), ['Vakantie', 'Noodfonds', 'Cadeaus']);
+  assert.deepEqual(suggestions([{name: ' vakantie '}]), ['Noodfonds', 'Cadeaus']);
 });

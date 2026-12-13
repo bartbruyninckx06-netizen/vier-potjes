@@ -49,6 +49,13 @@ export function potRows(entries, settings) {
   });
 }
 
+const SUGGESTIONS = ['Vakantie', 'Noodfonds', 'Cadeaus'];
+
+export function suggestions(pots) {
+  const used = new Set(pots.map(p => p.name.trim().toLowerCase()));
+  return SUGGESTIONS.filter(name => !used.has(name.toLowerCase()));
+}
+
 export function potsError(pots) {
   if (pots.length < 1) return 'Voeg minstens één potje toe.';
   if (pots.length > MAX_POTS) return `Je kunt hoogstens ${MAX_POTS} potjes hebben.`;

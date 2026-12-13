@@ -1,4 +1,4 @@
-import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, sharesDiffer, replacePots,
+import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, sharesDiffer, replacePots,
   isValidDate, todayISO, shiftMonth, entriesIn, formatEuro} from './calc.js';
 import {connect, toBackup, fromBackup} from './store.js';
 
@@ -188,7 +188,23 @@ function potsStep(step) {
 function showSum() {
   const sum = draftPots().reduce((a, p) => a + (p.percent || 0), 0);
   $('pot-total').textContent = `Samen: ${sum}%`;
-  $('pot-add').disabled = state.draft.length >= MAX_POTS;
+  const full = state.draft.length >= MAX_POTS;
+  $('pot-add').disabled = full;
+  const names = suggestions(state.draft);
+  $('suggestions').hidden = full || names.length === 0;
+  $('suggestion-buttons').replaceChildren(...names.map(name => {
+    const button = element('button', `+ ${name}`);
+    button.type = 'button';
+    button.addEventListener('click', () => addPot(name, 'percent'));
+    return button;
+  }));
+}
+
+// Voegt een rij toe en zet de cursor in het veld dat nog ingevuld moet worden.
+function addPot(name, focus) {
+  state.draft.push({id: crypto.randomUUID(), name, percent: ''});
+  renderFields();
+  $('pot-fields').lastElementChild.querySelector(focus === 'percent' ? 'input.percent' : 'input').focus();
 }
 
 function field(pot, key, label) {
@@ -268,11 +284,7 @@ $('edit-pots').addEventListener('click', () => {
   renderFields();
   $('pots-dialog').showModal();
 });
-$('pot-add').addEventListener('click', () => {
-  state.draft.push({id: crypto.randomUUID(), name: '', percent: ''});
-  renderFields();
-  $('pot-fields').lastElementChild.querySelector('input').focus();
-});
+$('pot-add').addEventListener('click', () => addPot('', 'name'));
 $('pots-form').addEventListener('submit', event => {
   event.preventDefault();
   const pots = draftPots();
