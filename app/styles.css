@@ -127,7 +127,9 @@ dialog .swatches button.color-remove { position: absolute; top: -6px; right: -6p
 .color-remove::after { content: ''; position: absolute; inset: -7px; }
 .color-head { display: flex; align-items: center; justify-content: space-between; margin-top: .5rem; }
 .color-head p { margin: 0; }
-dialog #color-edit { display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; margin: 0; padding: 0; border-radius: 50%; }
+dialog #color-edit { display: grid; place-items: center; position: relative; width: 30px; min-width: 30px; height: 30px; min-height: 0; margin: 0; padding: 0; border-radius: 50%; }
+#color-edit::after { content: ''; position: absolute; inset: -7px; }
+#color-edit .icon { width: 1rem; height: 1rem; }
 /* Het potlood is altijd wit, op een gevulde knop of bolletje; de schaduw houdt het leesbaar op lichte kleuren. */
 dialog #color-edit { background-color: var(--base); border-color: var(--base); }
 #color-edit .icon, .edit-own .icon { stroke: #fff; filter: drop-shadow(0 0 2px rgb(0 0 0 / .55)); }
