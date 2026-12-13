@@ -163,3 +163,8 @@ dialog #suggestion-refresh[hidden] { display: none; }
   #suggestion-buttons button { animation: verschijn .45s cubic-bezier(.34, 1.56, .64, 1) both; animation-delay: calc(var(--i, 0) * 90ms); }
 }
 @keyframes verschijn { from { opacity: 0; transform: translateY(12px) scale(.85); } }
+/* Vaste indeling: twee naast elkaar en de derde eronder, zodat het venster even groot blijft bij elke naam. */
+#suggestion-buttons { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: 44px; gap: .4rem; min-height: calc(88px + .4rem); align-content: start; }
+dialog #suggestion-buttons button { width: 100%; margin: 0; padding: 0 .5rem; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+dialog #suggestion-buttons button:nth-child(3) { grid-column: 1 / -1; }
+.suggestion-head { min-height: 44px; }
