@@ -11,8 +11,9 @@
 <main>
   <header class="month">
     <button id="prev" type="button" aria-label="Vorige maand">‹</button>
-    <h1 id="month"></h1>
+    <h1><button id="month" type="button" aria-haspopup="dialog"></button></h1>
     <button id="next" type="button" aria-label="Volgende maand">›</button>
+    <button id="open-settings" type="button" aria-label="Instellingen">⚙</button>
   </header>
 
   <p id="status" role="status">Gegevens laden…</p>
@@ -21,25 +22,10 @@
 
   <p class="income"><span>Inkomen</span> <strong id="income"></strong></p>
   <ul id="pots" class="pots"></ul>
-  <button id="edit-pots" type="button" disabled>Potjes aanpassen</button>
-
   <h2>Inkomsten</h2>
   <p id="empty" hidden>Nog geen inkomsten deze maand.</p>
   <ul id="entries" class="entries"></ul>
   <button id="add" type="button" class="primary" disabled>+ Inkomst toevoegen</button>
-
-  <section>
-    <h2 id="year-title"></h2>
-    <p class="income"><span>Inkomen</span> <strong id="year-income"></strong></p>
-    <ul id="year-pots" class="pots"></ul>
-  </section>
-
-  <section class="backup">
-    <button id="export" type="button" hidden>Reservekopie bewaren</button>
-    <button id="import" type="button" disabled>Reservekopie terugzetten</button>
-    <input id="file" type="file" accept=".json,application/json" hidden>
-    <p id="backup-message" role="status"></p>
-  </section>
 </main>
 
 <dialog id="form-dialog">
@@ -58,6 +44,40 @@
     </div>
     <button type="button" id="cancel">Annuleren</button>
   </form>
+</dialog>
+
+<dialog id="year-dialog" aria-label="Jaaroverzicht">
+  <header class="month">
+    <button id="year-prev" type="button" aria-label="Vorig jaar">‹</button>
+    <h2 id="year"></h2>
+    <button id="year-next" type="button" aria-label="Volgend jaar">›</button>
+  </header>
+  <ul id="months" class="months"></ul>
+  <h2 id="year-title"></h2>
+  <p class="income"><span>Inkomen</span> <strong id="year-income"></strong></p>
+  <ul id="year-pots" class="pots"></ul>
+  <button id="year-close" type="button">Sluiten</button>
+</dialog>
+
+<dialog id="settings-dialog">
+  <h2>Instellingen</h2>
+  <button id="edit-pots" type="button" disabled>Potjes aanpassen</button>
+
+  <h3>Reservekopie</h3>
+  <button id="export" type="button" hidden>Reservekopie bewaren</button>
+  <button id="import" type="button" disabled>Reservekopie terugzetten</button>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+  <p id="backup-message" role="status"></p>
+
+  <h3>Weergave</h3>
+  <label>Kleuren
+    <select id="theme">
+      <option value="">Automatisch</option>
+      <option value="light">Licht</option>
+      <option value="dark">Donker</option>
+    </select>
+  </label>
+  <button id="settings-close" type="button">Sluiten</button>
 </dialog>
 
 <dialog id="import-dialog">

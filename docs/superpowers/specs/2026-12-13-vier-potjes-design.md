@@ -107,3 +107,11 @@ Status: goedgekeurd op 13 december 2026. Vervangt "Percentages aanpassen" onder 
 **Aanpakken**
 1. **Elke inkomst onthoudt haar eigen verdeling (gekozen).** Geschiedenis kan niet ongemerkt veranderen; "alle inkomsten" herschrijft ze een voor een.
 2. **Verdelingen apart bewaren met een begindatum.** Minder herschrijven, maar "nieuw" hangt dan aan de datum en teruggedateerde inkomsten worden verwarrend.
+
+## Uitbreiding: jaaroverzicht en instellingen
+
+Status: goedgekeurd op 13 december 2026.
+
+- Tik op de maandnaam: jaaroverzicht met twaalf maanden (inkomen per maand, "—" als er niets is), pijlen voor het jaar, en het jaartotaal per potje. Tik op een maand en de app springt erheen.
+- Tandwiel: instellingen met "Potjes aanpassen", reservekopie bewaren en terugzetten, en weergave (automatisch, licht, donker; per toestel onthouden).
+- Het jaartotaal, "Potjes aanpassen" en de reservekopie verdwijnen van het hoofdscherm.

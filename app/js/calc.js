@@ -71,6 +71,13 @@ export function suggestions(pots) {
   return SUGGESTIONS.filter(name => !used.has(name.toLowerCase()));
 }
 
+export function yearOverview(entries, year) {
+  return Array.from({length: 12}, (_, i) => {
+    const month = `${year}-${pad(i + 1)}`;
+    return {month, income: totals(entriesIn(entries, month)).income};
+  });
+}
+
 export function potsError(pots) {
   if (pots.length < 1) return 'Voeg minstens één potje toe.';
   if (pots.length > MAX_POTS) return `Je kunt hoogstens ${MAX_POTS} potjes hebben.`;

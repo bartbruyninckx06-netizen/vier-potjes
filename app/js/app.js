@@ -1,4 +1,4 @@
-import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, sharesDiffer, replacePots,
+import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, yearOverview, sharesDiffer, replacePots,
   isValidDate, todayISO, shiftMonth, entriesIn, formatEuro} from './calc.js';
 import {connect, toBackup, fromBackup} from './store.js';
 
@@ -6,11 +6,12 @@ const $ = id => document.getElementById(id);
 const NO_CONNECTION = 'Open deze pagina via claude.ai en log in.';
 const SLOW_MS = 10000;
 
-const state = {entries: [], settings: DEFAULT_SETTINGS, settingsBroken: false, draft: [], busy: false, ready: false, month: todayISO().slice(0, 7), editing: null, pending: null};
+const state = {entries: [], settings: DEFAULT_SETTINGS, settingsBroken: false, draft: [], busy: false, year: null, ready: false, month: todayISO().slice(0, 7), editing: null, pending: null};
 let store = null;
 let downloads = null;
 
 const monthName = new Intl.DateTimeFormat('nl-BE', {month: 'long', year: 'numeric'});
+const shortMonth = new Intl.DateTimeFormat('nl-BE', {month: 'short'});
 const dayName = new Intl.DateTimeFormat('nl-BE', {day: '2-digit', month: '2-digit'});
 const asDate = iso => new Date(`${iso}T12:00:00`);
 
@@ -44,9 +45,7 @@ function render() {
   $('month').textContent = monthName.format(asDate(`${state.month}-01`));
   const inMonth = entriesIn(state.entries, state.month);
   renderTotals(inMonth, $('income'), $('pots'));
-  const year = state.month.slice(0, 4);
-  $('year-title').textContent = `Totaal ${year}`;
-  renderTotals(entriesIn(state.entries, year), $('year-income'), $('year-pots'));
+  renderYear();
 
   $('entries').replaceChildren(...inMonth.map(entry => {
     const button = element('button');
@@ -67,6 +66,28 @@ function render() {
 
 // Elk geopend formulier krijgt een nummer, zodat een trage bewaaractie weet of haar formulier er nog is.
 let formNumber = 0;
+
+function renderYear() {
+  const year = String(state.year ?? state.month.slice(0, 4));
+  $('year').textContent = year;
+  $('year-title').textContent = `Totaal ${year}`;
+  renderTotals(entriesIn(state.entries, year), $('year-income'), $('year-pots'));
+  $('months').replaceChildren(...yearOverview(state.entries, year).map(({month, income}) => {
+    const button = element('button');
+    button.type = 'button';
+    button.setAttribute('aria-current', String(month === state.month));
+    button.append(element('span', shortMonth.format(asDate(`${month}-01`))),
+      element('small', income > 0 ? formatEuro(income) : '—'));
+    button.addEventListener('click', () => {
+      state.month = month;
+      $('year-dialog').close();
+      render();
+    });
+    const item = element('li');
+    item.append(button);
+    return item;
+  }));
+}
 
 function openForm(entry) {
   formNumber += 1;
@@ -119,6 +140,7 @@ $('form').addEventListener('submit', async event => {
   state.editing = entry;
   if (await write(() => store.put(entry), 'Bewaren is niet gelukt.')) {
     state.month = date.slice(0, 7);
+    state.year = null;
     $('form-dialog').close();
     render();
   }
@@ -133,6 +155,36 @@ $('cancel').addEventListener('click', () => $('form-dialog').close());
 $('add').addEventListener('click', () => openForm(null));
 $('prev').addEventListener('click', () => { state.month = shiftMonth(state.month, -1); render(); });
 $('next').addEventListener('click', () => { state.month = shiftMonth(state.month, 1); render(); });
+
+$('month').addEventListener('click', () => {
+  state.year = Number(state.month.slice(0, 4));
+  renderYear();
+  $('year-dialog').showModal();
+});
+$('year-prev').addEventListener('click', () => { state.year -= 1; renderYear(); });
+$('year-next').addEventListener('click', () => { state.year += 1; renderYear(); });
+$('year-close').addEventListener('click', () => $('year-dialog').close());
+
+$('open-settings').addEventListener('click', () => {
+  $('backup-message').textContent = '';
+  $('settings-dialog').showModal();
+});
+$('settings-close').addEventListener('click', () => $('settings-dialog').close());
+
+// Alleen een voorkeur voor dit toestel; zonder opslag blijft het bij "Automatisch".
+const THEME_KEY = 'vier-potjes-weergave';
+const hostTheme = document.documentElement.dataset.theme;
+function applyTheme(theme) {
+  const value = theme || hostTheme;
+  if (value) document.documentElement.dataset.theme = value;
+  else delete document.documentElement.dataset.theme;
+}
+try { $('theme').value = localStorage.getItem(THEME_KEY) ?? ''; } catch {}
+applyTheme($('theme').value);
+$('theme').addEventListener('change', () => {
+  applyTheme($('theme').value);
+  try { localStorage.setItem(THEME_KEY, $('theme').value); } catch {}
+});
 
 $('export').addEventListener('click', async () => {
   try {
@@ -276,6 +328,7 @@ async function applyPots(rewriteAll) {
 }
 
 $('edit-pots').addEventListener('click', () => {
+  $('settings-dialog').close();
   potsNumber += 1;
   state.draft = state.settings.pots.map(p => ({...p, percent: String(p.percent)}));
   $('save-failure').textContent = '';

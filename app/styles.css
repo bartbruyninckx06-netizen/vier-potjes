@@ -15,7 +15,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 syst
 main { max-width: 30rem; margin: 0 auto; padding: 1rem; }
 h1 { font-size: 1.25rem; margin: 0; text-transform: capitalize; }
 h2 { font-size: 1rem; margin: 1.5rem 0 .5rem; }
-button, input { font: inherit; min-height: 44px; border-radius: .6rem; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+button, input, select { font: inherit; min-height: 44px; border-radius: .6rem; border: 1px solid var(--line); background: var(--card); color: var(--text); }
 button { padding: 0 1rem; cursor: pointer; }
 button:disabled { opacity: .45; cursor: default; }
 .primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; width: 100%; }
@@ -37,7 +37,6 @@ ul { list-style: none; padding: 0; margin: 0 0 .75rem; }
 .entries li { margin-bottom: .4rem; }
 .entries button { text-align: left; }
 .entries span:nth-child(2) { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.backup { margin-top: 2rem; display: grid; gap: .5rem; }
 dialog { width: min(92vw, 24rem); border: 1px solid var(--line); border-radius: .8rem; background: var(--bg); color: var(--text); }
 dialog::backdrop { background: rgb(0 0 0 / .5); }
 dialog h2 { margin-top: 0; }
@@ -45,7 +44,18 @@ dialog button { width: 100%; margin-top: .5rem; }
 label { display: block; margin-bottom: .75rem; }
 input { display: block; width: 100%; padding: 0 .75rem; margin-top: .25rem; }
 #form-error, #save-failure, #pots-message { color: var(--danger); }
-#edit-pots { width: 100%; }
+.month h1, .month h2 { flex: 1; text-align: center; margin: 0; }
+.month button { flex: none; }
+.month h1 button { font-size: 1.1rem; min-width: 0; padding: 0; width: 100%; white-space: nowrap; border-color: transparent; background: none; text-transform: capitalize; font-weight: 700; }
+.month h1 button::after { content: " ▾"; color: var(--muted); }
+#open-settings { margin-left: .4rem; }
+.months { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; margin-top: .75rem; }
+dialog .months button { margin: 0; padding: .4rem .2rem; min-height: 56px; }
+.months span { display: block; text-transform: capitalize; }
+.months small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.months [aria-current="true"] { border: 2px solid var(--accent); }
+h3 { font-size: .95rem; margin: 1.25rem 0 0; }
+select { display: block; width: 100%; padding: 0 .75rem; margin-top: .25rem; }
 .pots li span { min-width: 0; overflow-wrap: anywhere; }
 #pot-fields li { display: flex; gap: .4rem; align-items: center; margin-bottom: .4rem; }
 #pot-fields input { margin: 0; }
@@ -54,3 +64,4 @@ input { display: block; width: 100%; padding: 0 .75rem; margin-top: .25rem; }
 #suggestion-buttons { display: flex; flex-wrap: wrap; gap: .4rem; }
 dialog #suggestion-buttons button { width: auto; }
 dialog #pot-fields button { width: 44px; flex: none; margin: 0; padding: 0; }
+dialog .month button { width: 44px; flex: none; margin: 0; padding: 0; }
