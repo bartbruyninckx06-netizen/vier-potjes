@@ -175,3 +175,5 @@ dialog #suggestion-buttons button:nth-child(3) { grid-column: 1 / -1; }
   #pot-fields input.percent { margin-left: calc(66px + .5rem); }
   dialog #pot-fields li > button:last-of-type { margin-left: auto; }
 }
+/* Drie even grote vakjes: de derde staat in het midden op de tweede rij. */
+dialog #suggestion-buttons button:nth-child(3) { justify-self: center; width: calc(50% - .2rem); }
