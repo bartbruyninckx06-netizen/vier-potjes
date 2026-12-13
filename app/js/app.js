@@ -301,12 +301,18 @@ function showSum() {
   // Vernieuwen heeft alleen zin als er meer zijn dan er getoond worden.
   $('suggestion-refresh').hidden = suggestions(state.draft, state.suggestionStart + 3).join() === names.join();
   $('suggestions').hidden = full || names.length === 0;
-  $('suggestion-buttons').replaceChildren(...names.map(name => {
-    const button = element('button', `+ ${name}`);
-    button.type = 'button';
-    button.addEventListener('click', () => addPot(name, 'percent'));
-    return button;
-  }));
+  // Alleen opnieuw opbouwen als er andere namen zijn, anders speelt de animatie bij elke toets af.
+  const box = $('suggestion-buttons');
+  if (box.dataset.names !== names.join()) {
+    box.dataset.names = names.join();
+    box.replaceChildren(...names.map((name, i) => {
+      const button = element('button', `+ ${name}`);
+      button.type = 'button';
+      button.style.setProperty('--i', i);
+      button.addEventListener('click', () => addPot(name, 'percent'));
+      return button;
+    }));
+  }
 }
 
 // Voegt een rij toe en zet de cursor in het veld dat nog ingevuld moet worden.
