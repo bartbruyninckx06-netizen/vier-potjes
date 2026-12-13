@@ -321,6 +321,8 @@ export const FONTS = [
   {id: 'stevig', name: 'Stevig', text: 'Work Sans', digits: 'Oswald', digitWeights: '500;600'},
   {id: 'zakelijk', name: 'Zakelijk', text: 'IBM Plex Sans', digits: 'IBM Plex Mono'},
   {id: 'handschrift', name: 'Handschrift', text: 'Patrick Hand', textWeights: '400', digits: 'Kalam', digitWeights: '400;700'},
+  {id: 'krant', name: 'Krant', text: 'Source Serif 4', textWeights: '400;600;700', digits: 'Bodoni Moda'},
+  {id: 'bankbiljet', name: 'Bankbiljet', text: 'EB Garamond', textWeights: '400;600;700', digits: 'Cinzel'},
 ];
 export const fontById = id => FONTS.find(f => f.id === id) ?? FONTS[0];
 export const fontStack = ({text, digits}) => `"${digits}", "${text}", system-ui, sans-serif`;

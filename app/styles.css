@@ -321,3 +321,5 @@ dialog #font-tiles button { margin: 0; padding: .4rem .2rem; line-height: 1.2; }
 #font-tiles b { display: block; font-size: 1.3rem; font-weight: 600; }
 #font-tiles small { display: block; font-size: .75rem; color: var(--muted); }
 dialog #font-tiles button[aria-pressed="true"] { border: 2px solid var(--accent); }
+/* Cijfers altijd op één hoogte, ook bij letters die ze anders laten zakken. */
+body { font-variant-numeric: lining-nums; }

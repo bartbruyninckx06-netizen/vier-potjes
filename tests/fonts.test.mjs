@@ -2,8 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {FONTS, fontById, fontStack, fontLinks} from '../app/js/calc.js';
 
-test('de standaard en de vijf gekozen paren', () => {
-  assert.deepEqual(FONTS.map(f => f.name), ['Standaard', 'Strak', 'Elegant', 'Stevig', 'Zakelijk', 'Handschrift']);
+test('de standaard en de gekozen paren', () => {
+  assert.deepEqual(FONTS.map(f => f.name), ['Standaard', 'Strak', 'Elegant', 'Stevig', 'Zakelijk', 'Handschrift', 'Krant', 'Bankbiljet']);
   assert.equal(new Set(FONTS.map(f => f.id)).size, FONTS.length);
 });
 test('een onbekende keuze valt terug op de standaard', () => {
