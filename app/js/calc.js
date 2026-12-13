@@ -241,10 +241,10 @@ export const dropIndex = (middles, y) => middles.filter(middle => middle < y).le
 
 export const matchesSearch = (name, query) => name.toLowerCase().includes(query.trim().toLowerCase());
 
-export function yearOverview(entries, year) {
+export function yearOverview(entries, year, expenses = []) {
   return Array.from({length: 12}, (_, i) => {
     const month = `${year}-${pad(i + 1)}`;
-    return {month, income: totals(entriesIn(entries, month)).income};
+    return {month, income: totals(entriesIn(entries, month)).income, spent: spentIn(expenses, month)};
   });
 }
 

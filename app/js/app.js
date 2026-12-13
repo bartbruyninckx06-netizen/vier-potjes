@@ -165,18 +165,42 @@ function render() {
 // Elk geopend formulier krijgt een nummer, zodat een trage bewaaractie weet of haar formulier er nog is.
 let formNumber = 0;
 
+// Per maand twee staafjes op dezelfde schaal: inkomen en uitgaven. De bedragen staan als tekst bij de maanden.
+function renderChart(overview) {
+  const max = Math.max(...overview.flatMap(m => [m.income, m.spent]));
+  $('chart').hidden = !max;
+  if (!max) return;
+  $('chart-max').textContent = `hoogste ${formatEuro(max)}`;
+  $('chart-bars').replaceChildren(...overview.map(({month, income, spent}) => {
+    const column = element('div');
+    column.title = `${monthName.format(asDate(`${month}-01`))}: inkomen ${formatEuro(income)}, uitgegeven ${formatEuro(spent)}`;
+    const bars = element('span');
+    for (const cents of [income, spent]) {
+      const bar = element('i');
+      // Een klein bedrag blijft als streepje zichtbaar.
+      bar.style.height = cents ? `max(2px, ${cents / max * 100}%)` : '0';
+      bars.append(bar);
+    }
+    column.append(bars, element('b', shortMonth.format(asDate(`${month}-01`)).slice(0, 1).toUpperCase()));
+    return column;
+  }));
+}
+
 function renderYear() {
   const year = String(state.year ?? state.month.slice(0, 4));
   $('year').textContent = year;
   $('year-title').textContent = `Totaal ${year}`;
   renderTotals(entriesIn(state.entries, year), $('year-income'), $('year-pots'));
   $('year-spent').textContent = state.ready ? formatEuro(spentIn(state.expenses, year)) : '—';
-  $('months').replaceChildren(...yearOverview(state.entries, year).map(({month, income}) => {
+  const overview = yearOverview(state.entries, year, state.expenses);
+  renderChart(overview);
+  $('months').replaceChildren(...overview.map(({month, income, spent}) => {
     const button = element('button');
     button.type = 'button';
     button.setAttribute('aria-current', String(month === state.month));
     button.append(element('span', shortMonth.format(asDate(`${month}-01`))),
       element('small', income > 0 ? formatEuro(income) : '—'));
+    if (spent > 0) button.append(element('small', `− ${formatEuro(spent)}`));
     button.addEventListener('click', () => {
       state.month = month;
       $('year-dialog').close();

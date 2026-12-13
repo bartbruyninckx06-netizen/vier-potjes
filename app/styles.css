@@ -273,3 +273,17 @@ progress::-moz-progress-bar { background: var(--accent); }
 .cards li:first-child progress::-moz-progress-bar { background: var(--on-accent); }
 #goal-text { margin: .4rem 0; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 #goal-form label { display: block; margin-top: .75rem; }
+/* Grafiek in het jaaroverzicht: vol is inkomen, licht is uitgegeven. */
+#chart { margin: .75rem 0 0; }
+#chart[hidden] { display: none; }
+#chart figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .9rem; font-size: .8rem; }
+#chart .key::before { content: ''; display: inline-block; width: .7rem; height: .7rem; margin-right: .35rem; border-radius: 3px; background: var(--accent); }
+#chart .key.spent::before { background: color-mix(in srgb, var(--accent) 40%, transparent); }
+#chart small { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+#chart-bars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; margin-top: .5rem; }
+#chart-bars span { display: flex; align-items: flex-end; justify-content: center; gap: 2px; height: 6rem; border-bottom: 1px solid var(--line); }
+#chart-bars i { width: calc(50% - 1px); max-width: 8px; border-radius: 4px 4px 0 0; background: var(--accent); }
+#chart-bars i + i { background: color-mix(in srgb, var(--accent) 40%, transparent); }
+#chart-bars b { display: block; margin-top: .2rem; font-size: .7rem; font-weight: 400; text-align: center; color: var(--muted); }
+.months small { display: block; }
+.months li, .months button { height: 100%; }
