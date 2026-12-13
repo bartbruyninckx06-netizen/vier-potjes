@@ -20,7 +20,7 @@
 
   <p id="status" role="status">Gegevens laden…</p>
   <p id="save-failure" role="alert"></p>
-  <p id="busy" role="status" hidden>Potjes worden bewaard…</p>
+  <p id="busy" role="status" hidden>Potjes worden opgeslagen…</p>
 
   <section class="hero">
     <p>Inkomen deze maand</p>
@@ -50,7 +50,7 @@
   <form id="goal-form" novalidate hidden>
     <label>Spaardoel (€)<input id="goal-amount" inputmode="decimal" autocomplete="off"></label>
     <p id="goal-error" role="alert"></p>
-    <button type="submit" id="goal-save" class="primary">Doel bewaren</button>
+    <button type="submit" id="goal-save" class="primary">Doel opslaan</button>
     <button type="button" id="goal-clear" class="danger">Doel wissen</button>
   </form>
   <h3 id="expense-heading"></h3>
@@ -65,7 +65,7 @@
     <label>Datum<input id="date" type="date"></label>
     <label>Omschrijving (optioneel)<input id="description" maxlength="100" autocomplete="off"></label>
     <p id="form-error" role="alert"></p>
-    <button type="submit" id="save" class="primary">Bewaren</button>
+    <button type="submit" id="save" class="primary">Opslaan</button>
     <button type="button" id="delete" class="danger">Verwijderen</button>
     <div id="confirm-delete" hidden>
       <p id="delete-question">Deze inkomst verwijderen?</p>
@@ -101,7 +101,7 @@
   <button id="edit-pots" type="button" disabled>Potjes aanpassen</button>
 
   <h3>Reservekopie</h3>
-  <button id="export" type="button" hidden>Reservekopie bewaren</button>
+  <button id="export" type="button" hidden>Reservekopie opslaan</button>
   <button id="import" type="button" disabled>Reservekopie terugzetten</button>
   <input id="file" type="file" accept=".json,application/json" hidden>
   <p id="backup-message" role="status"></p>
@@ -171,7 +171,7 @@
       <div id="suggestion-buttons"></div>
     </div>
     <p id="pot-total"></p>
-    <button type="submit" id="pots-save" class="primary">Bewaren</button>
+    <button type="submit" id="pots-save" class="primary">Opslaan</button>
   </form>
   <div id="scope" hidden>
     <p>Waarvoor geldt de nieuwe verdeling?</p>

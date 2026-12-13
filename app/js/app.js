@@ -276,7 +276,7 @@ $('form').addEventListener('submit', async event => {
     ...(expense ? {pot: state.editing?.pot ?? state.openPot} : {parts: state.editing?.parts ?? currentParts()})};
   // Een tweede tik tijdens het bewaren mag geen tweede inkomst maken.
   state.editing = entry;
-  if (await write(() => (expense ? store.putExpense : store.put)(entry), 'Bewaren is niet gelukt.')) {
+  if (await write(() => (expense ? store.putExpense : store.put)(entry), 'Opslaan is niet gelukt.')) {
     state.month = date.slice(0, 7);
     state.year = null;
     $('form-dialog').close();
@@ -309,7 +309,7 @@ async function saveGoal(goal) {
     $('goal-form').hidden = true;
     renderPot();
   } catch {
-    $('goal-error').textContent = 'Bewaren is niet gelukt.';
+    $('goal-error').textContent = 'Opslaan is niet gelukt.';
   }
 }
 $('goal-form').addEventListener('submit', event => {
@@ -332,7 +332,7 @@ $('repeat').addEventListener('click', async () => {
   try {
     await store.put({id: crypto.randomUUID(), ...again, parts: currentParts()});
   } catch {
-    $('save-failure').textContent = 'Bewaren is niet gelukt.';
+    $('save-failure').textContent = 'Opslaan is niet gelukt.';
   }
   state.repeating = false;
   render();
@@ -841,8 +841,8 @@ async function applyPots(rewriteAll) {
     if (stillOpen()) $('pots-dialog').close();
   } catch {
     const message = rewriteAll
-      ? `Bewaren is niet gelukt: ${done} van ${entries.length} inkomsten zijn al opnieuw verdeeld. Probeer het opnieuw.`
-      : 'Bewaren van de potjes is niet gelukt.';
+      ? `Opslaan is niet gelukt: ${done} van ${entries.length} inkomsten zijn al opnieuw verdeeld. Probeer het opnieuw.`
+      : 'Opslaan van de potjes is niet gelukt.';
     // Een halve herverdeling moet ook na het sluiten van het venster zichtbaar blijven.
     if (stillOpen()) $('pots-message').textContent = message;
     if (rewriteAll || !stillOpen()) $('save-failure').textContent = message;
