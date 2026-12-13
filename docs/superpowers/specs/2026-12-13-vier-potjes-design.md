@@ -85,3 +85,24 @@ Gekozen: eerst 2, daarna gewisseld naar 4, omdat die de voordelen van 3 geeft zo
 ## Aan de bouwer overgelaten
 
 Kleuren, indeling van het invoerformulier en de mappenstructuur.
+
+## Uitbreiding: potjes zelf aanpassen
+
+Status: wacht op goedkeuring. Vervangt "Percentages aanpassen" onder "Niet (nu)" en de vaste tabel bovenaan; die tabel wordt de startverdeling.
+
+**Doel.** Potjes toevoegen, verwijderen, hernoemen en percentages wijzigen.
+
+**Regels**
+- Knop "Potjes aanpassen" opent een scherm met per potje een naam en een percentage, plus toevoegen en verwijderen.
+- Bewaren kan alleen als het samen 100% is. Hele percentages, elk minstens 1. Hoogstens 10 potjes. Namen zijn niet leeg, hoogstens 30 tekens en verschillend.
+- Zijn percentages of potjes gewijzigd (niet alleen namen) en zijn er al inkomsten, dan vraagt de app: "Alleen nieuwe inkomsten" of "Alle inkomsten". "Alle" vraagt een extra bevestiging, want de oude verdeling is daarna weg.
+- "Nieuw" betekent: na de wijziging ingevoerd, welke datum je ook kiest.
+- Een bestaande inkomst wijzigen behoudt haar eigen verdeling.
+- Een nieuwe naam geldt overal.
+- Een verwijderd potje blijft zichtbaar in maanden en jaren waarin er geld in zit.
+- Restcenten gaan naar het eerste potje.
+- Bestaande inkomsten krijgen de startverdeling. De reservekopie bevat ook de potjes; oude reservekopieën blijven bruikbaar.
+
+**Aanpakken**
+1. **Elke inkomst onthoudt haar eigen verdeling (gekozen).** Geschiedenis kan niet ongemerkt veranderen; "alle inkomsten" herschrijft ze een voor een.
+2. **Verdelingen apart bewaren met een begindatum.** Minder herschrijven, maar "nieuw" hangt dan aan de datum en teruggedateerde inkomsten worden verwarrend.
