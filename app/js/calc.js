@@ -87,7 +87,8 @@ export const isIcon = key => Object.hasOwn(ICONS, key);
 export const potIcon = ({id, name = '', icon}) =>
   isIcon(icon) ? icon : ICON_BY_ID[id] ?? ICON_BY_NAME[name.trim().toLowerCase()] ?? 'coin';
 // Alleen een geldig, zelf gekozen icoon wordt bewaard.
-export const storedPot = ({id, name, percent, icon}) => ({id, name, percent, ...(isIcon(icon) && {icon})});
+export const storedPot = ({id, name, percent, icon, goal}) => ({id, name, percent, ...(isIcon(icon) && {icon}),
+  ...(Number.isSafeInteger(goal) && goal > 0 && {goal})});
 
 // Centen rechtstreeks uit de tekst, zodat er geen kommagetallen aan te pas komen.
 export function parseAmount(text) {
@@ -149,6 +150,15 @@ export function cardRows(entries, expenses, settings, month) {
     rows.push({id, name, icon: potIcon({id, name}), percent: null, cents: 0});
   }
   return rows.map(({cents, ...row}) => ({...row, received: cents, spent: spentNow[row.id] ?? 0, balance: balance(row.id)}));
+}
+
+// Hoeveel er nog nodig is, en na hoeveel maanden dat er is als het potje krijgt wat het gemiddeld kreeg.
+export function goalInfo(entries, potId, balance, goal, month) {
+  const left = Math.max(0, goal - balance);
+  if (!left) return {left: 0, months: 0};
+  const recent = [...new Set(entries.map(e => e.date.slice(0, 7)))].filter(m => m <= month).sort().slice(-3);
+  const average = recent.length ? recent.reduce((sum, m) => sum + (totals(entriesIn(entries, m)).pots[potId] ?? 0), 0) / recent.length : 0;
+  return {left, months: average > 0 ? Math.ceil(left / average) : null};
 }
 
 // Vroegere Engelse standaardnamen. Alleen een ongewijzigde naam wordt vertaald.

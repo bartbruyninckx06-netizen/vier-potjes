@@ -41,7 +41,18 @@
   </div>
   <p class="income"><span>In dit potje</span> <strong id="pot-balance"></strong></p>
   <p id="pot-short" class="danger" hidden>Te veel uitgegeven.</p>
+  <div id="goal">
+    <progress id="goal-bar" aria-label="Voortgang spaardoel"></progress>
+    <p id="goal-text"></p>
+  </div>
   <button id="expense-add" type="button" class="primary">+ Uitgave</button>
+  <button id="goal-open" type="button"></button>
+  <form id="goal-form" novalidate hidden>
+    <label>Spaardoel (€)<input id="goal-amount" inputmode="decimal" autocomplete="off"></label>
+    <p id="goal-error" role="alert"></p>
+    <button type="submit" id="goal-save" class="primary">Doel bewaren</button>
+    <button type="button" id="goal-clear" class="danger">Doel wissen</button>
+  </form>
   <h3 id="expense-heading"></h3>
   <p id="expense-empty">Nog geen uitgaven.</p>
   <ul id="expense-list" class="entries"></ul>

@@ -1,5 +1,5 @@
 import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, yearOverview, isColor, textOn, ICONS, potIcon, moved, matchesSearch, dropIndex, iconGroups, sharesDiffer, replacePots,
-  isValidDate, todayISO, shiftMonth, entriesIn, formatEuro, nextOrder, addColor, replaceColor, hsvToHex, hexToHsv, repeatable, cardRows, spentIn} from './calc.js';
+  isValidDate, todayISO, shiftMonth, entriesIn, formatEuro, nextOrder, addColor, replaceColor, hsvToHex, hexToHsv, repeatable, cardRows, spentIn, goalInfo} from './calc.js';
 import {connect, toBackup, fromBackup} from './store.js';
 
 const $ = id => document.getElementById(id);
@@ -63,12 +63,29 @@ function renderCards(entries) {
     button.append(icon(ICONS[pot.icon].path), name, element('strong', known ? formatEuro(pot.balance) : '—'));
     const moves = [pot.received > 0 && `+ ${formatEuro(pot.received)}`, pot.spent > 0 && `− ${formatEuro(pot.spent)}`].filter(Boolean);
     if (known && moves.length) button.append(element('em', moves.join(' · ')));
+    const goal = goalOf(pot.id);
+    if (known && goal) button.append(progress(pot.balance, goal), element('em', `van ${formatEuro(goal)}`));
     button.addEventListener('click', () => openPot(pot.id));
     const card = element('li');
     card.classList.toggle('short', known && pot.balance < 0);
     card.append(button);
     return card;
   }));
+}
+
+const goalOf = id => state.settings.pots.find(p => p.id === id)?.goal;
+function progress(balance, goal) {
+  const bar = element('progress');
+  bar.max = goal;
+  bar.value = Math.max(0, Math.min(balance, goal));
+  return bar;
+}
+function goalText(pot, goal) {
+  const {left, months} = goalInfo(state.entries, pot.id, pot.balance, goal, state.month);
+  const of = `${formatEuro(pot.balance)} van ${formatEuro(goal)}`;
+  if (!left) return `${of} · Doel bereikt`;
+  const wait = months === null ? '' : months === 1 ? ', ongeveer 1 maand' : `, ongeveer ${months} maanden`;
+  return `${of} · nog ${formatEuro(left)}${wait}`;
 }
 
 const currentRows = () => cardRows(state.entries, state.expenses, state.settings, state.month);
@@ -82,6 +99,18 @@ function renderPot() {
   $('pot-short').hidden = pot.balance >= 0;
   $('pot-dialog').classList.toggle('short', pot.balance < 0);
   $('expense-add').disabled = !editable();
+  const goal = goalOf(pot.id);
+  $('goal').hidden = !goal;
+  if (goal) {
+    $('goal-bar').max = goal;
+    $('goal-bar').value = Math.max(0, Math.min(pot.balance, goal));
+    $('goal-text').textContent = goalText(pot, goal);
+  }
+  // Een verwijderd potje krijgt niets meer bij, dus ook geen doel.
+  $('goal-open').hidden = !state.settings.pots.some(p => p.id === pot.id) || !$('goal-form').hidden;
+  $('goal-open').textContent = goal ? 'Spaardoel wijzigen' : 'Spaardoel instellen';
+  $('goal-open').disabled = $('goal-save').disabled = $('goal-clear').disabled = !editable();
+  $('goal-clear').hidden = !goal;
   $('expense-heading').textContent = `Uitgaven in ${monthName.format(asDate(`${state.month}-01`))}`;
   const list = entriesIn(state.expenses, state.month).filter(x => x.pot === pot.id);
   $('expense-empty').hidden = list.length > 0;
@@ -100,6 +129,7 @@ function renderPot() {
 
 function openPot(id) {
   state.openPot = id;
+  $('goal-form').hidden = true;
   renderPot();
   $('pot-dialog').showModal();
 }
@@ -229,6 +259,36 @@ $('cancel').addEventListener('click', () => $('form-dialog').close());
 $('add').addEventListener('click', () => openForm(null));
 $('expense-add').addEventListener('click', () => openForm(null, 'expense'));
 $('pot-close').addEventListener('click', () => $('pot-dialog').close());
+$('goal-open').addEventListener('click', () => {
+  const goal = goalOf(state.openPot);
+  $('goal-amount').value = goal ? (goal / 100).toFixed(2).replace('.', ',') : '';
+  $('goal-error').textContent = '';
+  $('goal-form').hidden = false;
+  renderPot();
+  $('goal-amount').focus();
+});
+async function saveGoal(goal) {
+  if (!editable()) return;
+  const pots = state.settings.pots.map(p => p.id === state.openPot ? {...p, goal} : p);
+  $('goal-error').textContent = '';
+  try {
+    await store.putSettings(replacePots(state.settings, pots));
+    $('goal-form').hidden = true;
+    renderPot();
+  } catch {
+    $('goal-error').textContent = 'Bewaren is niet gelukt.';
+  }
+}
+$('goal-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const cents = parseAmount($('goal-amount').value);
+  if (cents === null) {
+    $('goal-error').textContent = 'Vul een bedrag groter dan 0 in, zonder punt voor duizendtallen (bv. 1500).';
+    return;
+  }
+  saveGoal(cents);
+});
+$('goal-clear').addEventListener('click', () => saveGoal(undefined));
 $('repeat').addEventListener('click', async () => {
   const again = repeatable(state.entries, state.month, todayISO());
   if (!again || !editable() || state.repeating) return;
@@ -504,7 +564,7 @@ $('import-yes').addEventListener('click', async () => {
 
 // Potjes aanpassen
 let potsNumber = 0;
-const draftPots = () => state.draft.map(p => ({id: p.id, name: p.name, icon: p.icon,
+const draftPots = () => state.draft.map(p => ({id: p.id, name: p.name, icon: p.icon, goal: p.goal,
   percent: /^\s*\d{1,3}\s*$/.test(p.percent) ? Number(p.percent) : NaN}));
 
 function potsStep(step) {
