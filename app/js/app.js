@@ -1,5 +1,5 @@
 import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, yearOverview, isColor, textOn, ICONS, potIcon, moved, matchesSearch, dropIndex, iconGroups, sharesDiffer, replacePots,
-  isValidDate, todayISO, shiftMonth, entriesIn, formatEuro, nextOrder} from './calc.js';
+  isValidDate, todayISO, shiftMonth, entriesIn, formatEuro, nextOrder, addColor} from './calc.js';
 import {connect, toBackup, fromBackup} from './store.js';
 
 const $ = id => document.getElementById(id);
@@ -226,22 +226,44 @@ function chooseColor(color) {
   try { localStorage.setItem(COLOR_KEY, color); } catch {}
 }
 
-$('swatches').prepend(...COLORS.map(([name, color]) => {
-  const button = element('button');
-  button.type = 'button';
-  button.dataset.color = color;
-  button.style.background = color;
-  button.setAttribute('aria-label', name);
-  button.addEventListener('click', () => chooseColor(color));
-  return button;
-}));
+const OWN_KEY = 'vier-potjes-eigen-kleuren';
+const fixedColors = COLORS.map(([, color]) => color);
+let ownColors = [];
+function renderSwatches() {
+  $('swatches').querySelectorAll('button').forEach(b => b.remove());
+  const all = [...COLORS, ...ownColors.map(color => [`Eigen kleur ${color}`, color])];
+  $('color-own').before(...all.map(([name, color]) => {
+    const button = element('button');
+    button.type = 'button';
+    button.dataset.color = color;
+    button.style.background = color;
+    button.setAttribute('aria-label', name);
+    button.addEventListener('click', () => chooseColor(color));
+    return button;
+  }));
+}
+// Zet een eigen kleur als bolletje in de lijst en bewaart ze op dit toestel.
+function keepColor(color) {
+  ownColors = addColor(ownColors, color, fixedColors);
+  renderSwatches();
+  try { localStorage.setItem(OWN_KEY, JSON.stringify(ownColors)); } catch {}
+}
+try {
+  const saved = JSON.parse(localStorage.getItem(OWN_KEY));
+  if (Array.isArray(saved)) ownColors = saved.reduce((list, c) => addColor(list, c, fixedColors), []);
+} catch {}
+renderSwatches();
 let color = COLORS[0][1];
 try {
   const saved = localStorage.getItem(COLOR_KEY);
   if (isColor(saved)) color = saved;
 } catch {}
+// Een eigen kleur van vroeger hoort ook in de lijst.
+keepColor(color);
 applyColor(color);
+// Tijdens het schuiven alleen tonen; pas de gekozen kleur komt in de lijst.
 $('color').addEventListener('input', () => chooseColor($('color').value));
+$('color').addEventListener('change', () => { keepColor($('color').value); chooseColor($('color').value); });
 
 $('export').addEventListener('click', async () => {
   try {

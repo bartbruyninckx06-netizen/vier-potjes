@@ -160,6 +160,12 @@ export function nextOrder(shown, random = Math.random) {
 }
 
 export const isColor = s => typeof s === 'string' && /^#[0-9a-f]{6}$/i.test(s);
+// De zelf toegevoegde kleuren: zonder dubbels of vaste kleuren, en hoogstens twaalf.
+export function addColor(list, color, fixed) {
+  if (!isColor(color)) return list;
+  const next = color.toLowerCase();
+  return fixed.includes(next) || list.includes(next) ? list : [...list, next].slice(-12);
+}
 
 // Zwart of wit, wat het meeste contrast geeft op deze kleur (relatieve helderheid volgens WCAG).
 export function textOn(color) {
