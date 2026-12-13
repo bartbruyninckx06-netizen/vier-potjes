@@ -42,20 +42,38 @@ export const ICONS = {
   bus: {label: 'Vervoer', path: 'M6 4h12a2 2 0 012 2v11H4V6a2 2 0 012-2M4 11h16M7 17v3M17 17v3M7.500 14h.01M16.500 14h.01'},
   bike: {label: 'Fiets', path: 'M6 20a3.500 3.500 0 100-7 3.500 3.500 0 000 7M18 20a3.500 3.500 0 100-7 3.500 3.500 0 000 7M6 16.500 9.500 9H15l3 7.500M9.500 9l3 7.500L15 9M8 6h3M15 9V6h2'},
   book: {label: 'Boeken', path: 'M12 6c-2-2-5-2-8-1v13c3-1 6-1 8 1 2-2 5-2 8-1V5c-3-1-6-1-8 1zM12 6v13'},
+  bank: {label: 'Bank', path: 'M3 9l9-5 9 5zM5 10v8M10 10v8M14 10v8M19 10v8M3 20h18'},
+  card: {label: 'Bankkaart', path: 'M4 6h16a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V7a1 1 0 011-1M3 10h18M7 15h4'},
+  star: {label: 'Droom', path: 'M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2-5.6-3.1-5.6 3.1 1.2-6.2L3 9.5l6.3-.8z'},
+  drop: {label: 'Water', path: 'M12 3c3 4.5 6 7.5 6 11.5a6 6 0 01-12 0C6 10.5 9 7.5 12 3z'},
+  flame: {label: 'Verwarming', path: 'M12 21a6 6 0 006-6c0-5-6-7-5-12-4 2-6 6-5 9-1.5-.5-2-2-2-2-1 5 0 11 6 11z'},
+  tree: {label: 'Tuin', path: 'M12 3l6 8h-3l4 6H5l4-6H6zM12 17v4'},
+  key: {label: 'Sleutel', path: 'M8 19a4 4 0 100-8 4 4 0 000 8M11 12l9-9M16 7l3 3M14 9l2 2'},
+  bed: {label: 'Slapen', path: 'M3 18V6M3 14h18v4M21 14v-2a3 3 0 00-3-3h-7v5M7 12a1.5 1.5 0 100-3 1.5 1.5 0 000 3'},
+  plane: {label: 'Vliegtuig', path: 'M10.5 9V4.5a1.5 1.5 0 013 0V9l8 5v2l-8-2.5V18l2.5 2v1.5l-4-1-4 1V20l2.5-2v-4.5L2.5 16v-2z'},
+  train: {label: 'Trein', path: 'M7 3h10a2 2 0 012 2v10a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2M5 10h14M8.5 13.5h.01M15.5 13.5h.01M8 17l-2 4M16 17l2 4'},
+  fuel: {label: 'Brandstof', path: 'M4 21V5a2 2 0 012-2h6a2 2 0 012 2v16M3 21h12M4 10h10M14 13h2a2 2 0 012 2v2a1.5 1.5 0 003 0V9l-3-3'},
+  globe: {label: 'Reizen', path: 'M12 21a9 9 0 100-18 9 9 0 000 18M3 12h18M12 3c3 2.5 3 15.5 0 18M12 3c-3 2.5-3 15.5 0 18'},
+  music: {label: 'Muziek', path: 'M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0M20 16a3 3 0 11-6 0 3 3 0 016 0'},
+  camera: {label: 'Camera', path: 'M4 8h3l2-3h6l2 3h3a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1M12 17a3.5 3.5 0 100-7 3.5 3.5 0 000 7'},
+  game: {label: 'Gamen', path: 'M7 7h10a5 5 0 015 5v2a3 3 0 01-5.5 1.7L15 14H9l-1.5 1.7A3 3 0 012 14v-2a5 5 0 015-5M7 9.5v3M5.5 11h3M16 10h.01M18 12h.01'},
+  coffee: {label: 'Koffie', path: 'M5 9h12v6a5 5 0 01-5 5h-2a5 5 0 01-5-5zM17 11h1.5a2.5 2.5 0 010 5H17M8 3v3M11 3v3M14 3v3'},
+  drink: {label: 'Drankje', path: 'M5 4h14l-7 8zM12 12v8M8 20h8'},
+  cake: {label: 'Verjaardag', path: 'M4 20h16v-7a2 2 0 00-2-2H6a2 2 0 00-2 2zM4 15c2 2 3 2 4 0 1 2 3 2 4 0 1 2 3 2 4 0 1 2 2 2 4 0M12 11V7M12 4v.5'},
+  ticket: {label: 'Tickets', path: 'M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4zM14 7v2M14 11v2M14 15v2'},
+  pill: {label: 'Apotheek', path: 'M4.5 13.5l9-9a4.2 4.2 0 016 6l-9 9a4.2 4.2 0 01-6-6zM9 9l6 6'},
+  glasses: {label: 'Bril', path: 'M6.5 18a3.5 3.5 0 100-7 3.5 3.5 0 000 7M17.5 18a3.5 3.5 0 100-7 3.5 3.5 0 000 7M10 14c1.3-1 2.7-1 4 0M3 14l2-8h2M21 14l-2-8h-2'},
+  scissors: {label: 'Kapper', path: 'M6 9a3 3 0 100-6 3 3 0 000 6M6 21a3 3 0 100-6 3 3 0 000 6M8.2 8 20 20M8.2 16 20 4'},
 };
 const ICON_GROUPS = {
-  'Geld en sparen': ['coin', 'wallet', 'plant', 'shield', 'lifebuoy', 'chart', 'receipt', 'hourglass'],
-  'Wonen': ['home', 'bolt', 'wifi', 'phone', 'sofa', 'tool', 'cart'],
-  'Vervoer': ['car', 'bus', 'bike'],
-  'Vrije tijd': ['smile', 'suitcase', 'food', 'sport', 'tv', 'book', 'gift'],
-  'Gezin en gezondheid': ['heart', 'baby', 'paw', 'study', 'shirt'],
+  'Geld en sparen': ['coin', 'wallet', 'plant', 'shield', 'lifebuoy', 'chart', 'receipt', 'hourglass', 'bank', 'card', 'star'],
+  'Wonen': ['home', 'bolt', 'wifi', 'phone', 'sofa', 'tool', 'cart', 'drop', 'flame', 'tree', 'key', 'bed'],
+  'Vervoer': ['car', 'bus', 'bike', 'plane', 'train', 'fuel', 'globe'],
+  'Vrije tijd': ['smile', 'suitcase', 'food', 'sport', 'tv', 'book', 'gift', 'music', 'camera', 'game', 'coffee', 'drink', 'cake', 'ticket'],
+  'Gezin en gezondheid': ['heart', 'baby', 'paw', 'study', 'shirt', 'pill', 'glasses', 'scissors'],
 };
-// De groepen voor de kiezer; zoeken gaat op de naam van het icoon of van de groep.
-export function iconGroups(query) {
-  return Object.entries(ICON_GROUPS)
-    .map(([title, keys]) => ({title, keys: matchesSearch(title, query) ? keys : keys.filter(key => matchesSearch(ICONS[key].label, query))}))
-    .filter(group => group.keys.length > 0);
-}
+// De groepen voor de kiezer.
+export const iconGroups = () => Object.entries(ICON_GROUPS).map(([title, keys]) => ({title, keys}));
 
 const ICON_BY_ID = {essentials: 'home', growth: 'plant', stability: 'shield', fun: 'smile'};
 const SUGGESTED = {Vakantie: 'suitcase', Noodfonds: 'lifebuoy', Cadeaus: 'gift', Auto: 'car', Boodschappen: 'cart',

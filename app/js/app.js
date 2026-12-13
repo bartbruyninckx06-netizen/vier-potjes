@@ -347,9 +347,7 @@ function iconButton(key, label, onClick) {
 function renderIcons() {
   const pot = state.draft.find(p => p.id === state.picking);
   if (!pot) return;
-  const groups = iconGroups($('icon-search').value);
-  $('icon-none').hidden = groups.length > 0;
-  $('icon-groups').replaceChildren(...groups.flatMap(({title, keys}) => {
+  $('icon-groups').replaceChildren(...iconGroups().flatMap(({title, keys}) => {
     const grid = element('div');
     grid.className = 'icon-grid';
     grid.append(...keys.map(key => {
@@ -369,7 +367,6 @@ function renderIcons() {
 
 function openIcons(pot) {
   state.picking = pot.id;
-  $('icon-search').value = '';
   $('icon-title').textContent = pot.name.trim() ? `Icoon voor ${pot.name.trim()}` : 'Kies een icoon';
   renderIcons();
   $('icon-dialog').showModal();
@@ -377,7 +374,6 @@ function openIcons(pot) {
 }
 
 $('icon-back').addEventListener('click', () => $('icon-dialog').close());
-$('icon-search').addEventListener('input', renderIcons);
 
 // Zoeken verschijnt pas bij meer dan vijf potjes. Tijdens het zoeken kun je niet slepen.
 function filterFields() {
