@@ -1,4 +1,4 @@
-import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, yearOverview, sharesDiffer, replacePots,
+import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, yearOverview, isColor, textOn, sharesDiffer, replacePots,
   isValidDate, todayISO, shiftMonth, entriesIn, formatEuro} from './calc.js';
 import {connect, toBackup, fromBackup} from './store.js';
 
@@ -217,6 +217,37 @@ $('theme').addEventListener('change', () => {
   applyTheme($('theme').value);
   try { localStorage.setItem(THEME_KEY, $('theme').value); } catch {}
 });
+
+const COLOR_KEY = 'vier-potjes-kleur';
+const COLORS = [['Groen', '#5cff4a'], ['Blauw', '#3b9dff'], ['Paars', '#9b6bff'], ['Roze', '#ff5fa8'], ['Oranje', '#ff9f1c'], ['Rood', '#ff4d4d']];
+
+function applyColor(color) {
+  document.documentElement.style.setProperty('--base', color);
+  document.documentElement.style.setProperty('--on-accent', textOn(color));
+  $('color').value = color;
+  for (const button of $('swatches').children) button.setAttribute('aria-pressed', String(button.dataset.color === color));
+}
+function chooseColor(color) {
+  applyColor(color);
+  try { localStorage.setItem(COLOR_KEY, color); } catch {}
+}
+
+$('swatches').replaceChildren(...COLORS.map(([name, color]) => {
+  const button = element('button');
+  button.type = 'button';
+  button.dataset.color = color;
+  button.style.background = color;
+  button.setAttribute('aria-label', name);
+  button.addEventListener('click', () => chooseColor(color));
+  return button;
+}));
+let color = COLORS[0][1];
+try {
+  const saved = localStorage.getItem(COLOR_KEY);
+  if (isColor(saved)) color = saved;
+} catch {}
+applyColor(color);
+$('color').addEventListener('input', () => chooseColor($('color').value));
 
 $('export').addEventListener('click', async () => {
   try {

@@ -1,14 +1,30 @@
+/* Alles wordt afgeleid van één kleur (--base), die in de instellingen gekozen wordt. */
 :root {
   color-scheme: dark;
-  --bg: #050f05; --glow: rgb(46 160 40 / .55); --card: rgb(120 255 110 / .08); --edge: rgb(170 255 160 / .18);
-  --sheet: rgb(12 36 12 / .72); --text: #f2fff0; --muted: #a3c49c; --line: rgb(170 255 160 / .18);
-  --accent: #5cff4a; --accent-fill: rgb(92 255 74 / .86); --on-accent: #04210a; --icon: #5cff4a; --danger: #ff8a80;
+  --base: #5cff4a; --on-accent: #0b0b0b;
+  --bg: color-mix(in srgb, var(--base) 6%, #050505);
+  --glow: color-mix(in srgb, var(--base) 45%, transparent);
+  --card: color-mix(in srgb, var(--base) 9%, transparent);
+  --edge: color-mix(in srgb, var(--base) 24%, rgb(255 255 255 / .08));
+  --sheet: color-mix(in srgb, color-mix(in srgb, var(--base) 12%, #0a0a0a) 74%, transparent);
+  --text: color-mix(in srgb, var(--base) 6%, #ffffff);
+  --muted: color-mix(in srgb, var(--base) 25%, #b4b4b4);
+  --line: var(--edge);
+  --accent: color-mix(in srgb, var(--base) 65%, #ffffff);
+  --accent-fill: color-mix(in srgb, var(--base) 88%, transparent);
+  --icon: var(--accent); --danger: #ff8a80;
 }
 :root[data-look="light"] {
   color-scheme: light;
-  --bg: #f2f8f0; --glow: rgb(92 255 74 / .4); --card: rgb(255 255 255 / .6); --edge: rgb(20 90 30 / .16);
-  --sheet: rgb(248 253 246 / .8); --text: #10240f; --muted: #4f6b4b; --line: rgb(20 90 30 / .16);
-  --accent: #157a26; --accent-fill: rgb(92 255 74 / .86); --on-accent: #04210a; --icon: #157a26; --danger: #b3261e;
+  --bg: color-mix(in srgb, var(--base) 5%, #ffffff);
+  --glow: color-mix(in srgb, var(--base) 35%, transparent);
+  --card: rgb(255 255 255 / .6);
+  --edge: color-mix(in srgb, var(--base) 30%, rgb(0 0 0 / .08));
+  --sheet: color-mix(in srgb, color-mix(in srgb, var(--base) 4%, #ffffff) 80%, transparent);
+  --text: color-mix(in srgb, var(--base) 15%, #111111);
+  --muted: color-mix(in srgb, var(--base) 25%, #555555);
+  --accent: color-mix(in srgb, var(--base) 45%, #000000);
+  --danger: #b3261e;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -101,3 +117,8 @@ select option { background: var(--bg); color: var(--text); }
 .entries button span:nth-child(2) { grid-column: 2; grid-row: 1; }
 .entries button span:first-child { grid-column: 2; grid-row: 2; font-size: .8rem; color: var(--muted); }
 .entries button strong { grid-column: 3; grid-row: 1 / span 2; }
+
+.swatches { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 .75rem; }
+dialog .swatches button { width: 44px; height: 44px; margin: 0; padding: 0; border-radius: 50%; }
+dialog .swatches button[aria-pressed="true"] { outline: 3px solid var(--text); outline-offset: 2px; }
+input[type="color"] { padding: .25rem; cursor: pointer; }
