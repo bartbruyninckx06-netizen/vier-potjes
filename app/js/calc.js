@@ -117,6 +117,9 @@ export function moved(list, index, delta) {
   return copy;
 }
 
+// Plaats van een gesleepte rij: het aantal andere rijen waarvan het midden boven de vinger ligt.
+export const dropIndex = (middles, y) => middles.filter(middle => middle < y).length;
+
 export const matchesSearch = (name, query) => name.toLowerCase().includes(query.trim().toLowerCase());
 
 export function yearOverview(entries, year) {

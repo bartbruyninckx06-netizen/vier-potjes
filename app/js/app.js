@@ -1,4 +1,4 @@
-import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, yearOverview, isColor, textOn, ICONS, potIcon, moved, matchesSearch, sharesDiffer, replacePots,
+import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, yearOverview, isColor, textOn, ICONS, potIcon, moved, matchesSearch, dropIndex, sharesDiffer, replacePots,
   isValidDate, todayISO, shiftMonth, entriesIn, formatEuro} from './calc.js';
 import {connect, toBackup, fromBackup} from './store.js';
 
@@ -285,7 +285,6 @@ const draftPots = () => state.draft.map(p => ({id: p.id, name: p.name, icon: p.i
   percent: /^\s*\d{1,3}\s*$/.test(p.percent) ? Number(p.percent) : NaN}));
 
 function potsStep(step) {
-  $('pots-order').hidden = step !== 'edit';
   $('pots-form').hidden = step !== 'edit';
   $('scope').hidden = step !== 'scope';
   $('scope-confirm').hidden = step !== 'confirm';
@@ -297,9 +296,8 @@ function showSum() {
   $('pot-total').textContent = `Samen: ${sum}%`;
   const full = state.draft.length >= MAX_POTS;
   $('pot-add').disabled = full;
-  $('pot-add').hidden = state.ordering;
   const names = suggestions(state.draft);
-  $('suggestions').hidden = state.ordering || full || names.length === 0;
+  $('suggestions').hidden = full || names.length === 0;
   $('suggestion-buttons').replaceChildren(...names.map(name => {
     const button = element('button', `+ ${name}`);
     button.type = 'button';
@@ -349,50 +347,91 @@ function iconPicker(pot) {
   return picker;
 }
 
-// Zoeken verschijnt pas bij meer dan vijf potjes; bij het herschikken staan ze altijd allemaal.
+// Zoeken verschijnt pas bij meer dan vijf potjes. Tijdens het zoeken kun je niet slepen.
 function filterFields() {
   const search = $('pot-search');
-  search.hidden = state.ordering || state.draft.length <= 5;
+  search.hidden = state.draft.length <= 5;
   if (search.hidden) search.value = '';
   let shown = 0;
   [...$('pot-fields').children].forEach((item, i) => {
     item.hidden = !matchesSearch(state.draft[i].name, search.value);
     if (!item.hidden) shown += 1;
   });
+  $('pot-fields').classList.toggle('searching', search.value !== '');
   $('pot-none').hidden = shown > 0 || state.draft.length === 0;
 }
 
-function orderRow(pot, index) {
-  const drawing = icon(ICONS[potIcon(pot)].path);
-  drawing.classList.add('icon');
-  const item = element('li');
-  item.className = 'order';
-  item.append(drawing, element('span', pot.name || 'Naamloos potje'), element('small', `${pot.percent || 0}%`));
-  for (const [delta, word, path] of [[-1, 'omhoog', 'M5.5 14.5 12 8l6.5 6.5'], [1, 'omlaag', 'M5.5 9.5 12 16l6.5-6.5']]) {
-    const button = element('button');
-    button.type = 'button';
-    button.setAttribute('aria-label', `${pot.name || 'Potje'} ${word}`);
-    button.disabled = index + delta < 0 || index + delta >= state.draft.length;
-    const arrow = icon(path);
-    arrow.classList.add('icon');
-    button.append(arrow);
-    button.addEventListener('click', () => {
-      state.draft = moved(state.draft, index, delta);
-      renderFields();
-      // De cursor gaat mee met het verschoven potje.
-      const buttons = $('pot-fields').children[index + delta].querySelectorAll('button');
-      (buttons[delta < 0 ? 0 : 1].disabled ? buttons[delta < 0 ? 1 : 0] : buttons[delta < 0 ? 0 : 1]).focus();
-    });
-    item.append(button);
-  }
-  return item;
+const GRIP = 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01';
+
+// Greep waarmee een rij versleept wordt; met de pijltjestoetsen kan het ook.
+function dragHandle(pot, index) {
+  const handle = element('button');
+  handle.type = 'button';
+  handle.className = 'handle';
+  handle.setAttribute('aria-label', `${pot.name || 'Potje'} verplaatsen (slepen of pijltjestoetsen)`);
+  const grip = icon(GRIP);
+  grip.classList.add('icon');
+  handle.append(grip);
+  handle.addEventListener('pointerdown', startDrag);
+  handle.addEventListener('keydown', event => {
+    const delta = {ArrowUp: -1, ArrowDown: 1}[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    state.draft = moved(state.draft, index, delta);
+    renderFields();
+    const to = Math.min(Math.max(index + delta, 0), state.draft.length - 1);
+    $('pot-fields').children[to].querySelector('.handle').focus();
+  });
+  return handle;
+}
+
+function startDrag(event) {
+  if (event.button !== 0 || $('pot-fields').querySelector('.dragging')) return;
+  event.preventDefault();
+  const list = $('pot-fields');
+  const item = event.currentTarget.closest('li');
+  // Een open icoonkeuze zou de rij veel te hoog maken om te slepen.
+  list.querySelector('.picker')?.remove();
+  list.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
+  state.picking = null;
+  item.classList.add('dragging');
+  let y = event.clientY;
+  let frame;
+
+  // De andere rijen schuiven rond de gesleepte rij, zodat die de aanraking niet verliest.
+  const place = () => {
+    const others = [...list.children].filter(li => li !== item);
+    const index = dropIndex(others.map(li => { const box = li.getBoundingClientRect(); return box.top + box.height / 2; }), y);
+    if (index === [...list.children].indexOf(item)) return;
+    others.slice(0, index).forEach(li => list.insertBefore(li, item));
+    others.slice(index).forEach(li => list.append(li));
+  };
+  // Aan de rand van de lijst scrolt ze mee, ook als de vinger stil blijft.
+  const tick = () => {
+    const box = list.getBoundingClientRect();
+    if (y < box.top + 30) list.scrollTop -= 8;
+    else if (y > box.bottom - 30) list.scrollTop += 8;
+    place();
+    frame = requestAnimationFrame(tick);
+  };
+  const move = e => { y = e.clientY; place(); };
+  const drop = () => {
+    cancelAnimationFrame(frame);
+    removeEventListener('pointermove', move);
+    removeEventListener('pointerup', drop);
+    removeEventListener('pointercancel', drop);
+    const byId = new Map(state.draft.map(p => [p.id, p]));
+    state.draft = [...list.children].map(li => byId.get(li.dataset.id));
+    renderFields();
+  };
+  addEventListener('pointermove', move);
+  addEventListener('pointerup', drop);
+  addEventListener('pointercancel', drop);
+  frame = requestAnimationFrame(tick);
 }
 
 function renderFields() {
-  $('pots-order').textContent = state.ordering ? 'Klaar' : 'Volgorde';
-  $('pots-order').setAttribute('aria-pressed', String(state.ordering));
   $('pot-fields').replaceChildren(...state.draft.map((pot, index) => {
-    if (state.ordering) return orderRow(pot, index);
     const name = field(pot, 'name', 'Naam van het potje');
     name.maxLength = 30;
     const choose = iconButton(potIcon(pot), `Icoon van ${pot.name || 'het potje'} kiezen`,
@@ -413,7 +452,8 @@ function renderFields() {
     remove.setAttribute('aria-label', `Potje ${pot.name} verwijderen`);
     remove.addEventListener('click', () => { state.draft.splice(index, 1); renderFields(); });
     const item = element('li');
-    item.append(choose, name, percent, element('span', '%'), remove);
+    item.dataset.id = pot.id;
+    item.append(dragHandle(pot, index), choose, name, percent, element('span', '%'), remove);
     if (state.picking === pot.id) item.append(iconPicker(pot));
     return item;
   }));
@@ -424,12 +464,6 @@ function renderFields() {
 $('pot-search').addEventListener('input', filterFields);
 // Enter in het zoekveld mag de potjes niet bewaren.
 $('pot-search').addEventListener('keydown', event => { if (event.key === 'Enter') event.preventDefault(); });
-$('pots-order').addEventListener('click', () => {
-  state.ordering = !state.ordering;
-  state.picking = null;
-  renderFields();
-});
-
 async function applyPots(rewriteAll) {
   const number = potsNumber;
   const pots = draftPots();
@@ -476,7 +510,6 @@ $('edit-pots').addEventListener('click', () => {
   potsNumber += 1;
   state.draft = state.settings.pots.map(p => ({...p, percent: String(p.percent)}));
   state.picking = null;
-  state.ordering = false;
   $('pot-search').value = '';
   $('save-failure').textContent = '';
   ['pots-save', 'scope-new', 'scope-all', 'scope-yes', 'scope-no'].forEach(id => { $(id).disabled = false; });
