@@ -234,3 +234,10 @@ button:not(:disabled, .primary, .handle, #month, [aria-pressed="true"], [data-co
   .swatches button:hover, dialog .own-color:hover { translate: 0 -2px; }
   #add:not(:disabled):hover, #suggestion-buttons button:hover, dialog .dialog-bar #pot-add:not(:disabled):hover, #add:hover { translate: 0 -3px; box-shadow: 0 5px 0 var(--lift); }
 }
+/* Aanpasstand openen: het bolletje veert, daarna springen potlood en kruisje tevoorschijn. */
+@media (prefers-reduced-motion: no-preference) {
+  .own-edit.plop { animation: plop .45s cubic-bezier(.3, 1.8, .5, 1) both; animation-delay: calc(var(--i) * 90ms); }
+  .own-edit.plop .icon, .own-edit.plop .color-remove { animation: plop-in .3s cubic-bezier(.3, 1.8, .5, 1) both; animation-delay: calc(var(--i) * 90ms + 90ms); }
+}
+@keyframes plop { 35% { scale: .7; } }
+@keyframes plop-in { from { opacity: 0; scale: 0; } }

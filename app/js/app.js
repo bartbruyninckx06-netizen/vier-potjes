@@ -290,6 +290,11 @@ function changeColor(old, color) {
 function setEditing(on) {
   editing = on;
   renderSwatches();
+  // Alleen bij het openen van de aanpasstand ploppen de eigen kleuren een voor een.
+  $('swatches').querySelectorAll('.own-edit').forEach((box, i) => {
+    box.style.setProperty('--i', i);
+    box.classList.add('plop');
+  });
 }
 function removeColor(color) {
   const active = $('color').value === color;
