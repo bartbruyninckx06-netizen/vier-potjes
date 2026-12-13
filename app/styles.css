@@ -125,3 +125,9 @@ input[type="color"] { padding: .25rem; cursor: pointer; }
 /* Eigen iconen (tandwiel en hoekpijl), in de kleur van de app. */
 .icon { display: block; margin: 0 auto; width: 1.5rem; height: 1.5rem; fill: none; stroke: var(--icon); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 button.back .icon { display: inline-block; margin: 0; width: 1.1rem; height: 1.1rem; vertical-align: -.2rem; }
+/* Icoonkeuze per potje: knop vooraan in de rij, keuzes eronder. */
+#pot-fields li { flex-wrap: wrap; }
+#pot-fields input:not(.percent) { flex: 1 1 0; min-width: 0; width: auto; }
+dialog #pot-fields button { width: 44px; min-width: 44px; flex: none; margin: 0; padding: 0; }
+.picker { flex-basis: 100%; display: grid; grid-template-columns: repeat(5, 44px); justify-content: space-between; gap: .5rem .25rem; padding: .25rem 0 .5rem; }
+dialog #pot-fields .picker button[aria-pressed="true"] { border: 2px solid var(--accent); background: var(--card); }

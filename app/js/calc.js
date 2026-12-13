@@ -10,6 +10,32 @@ export const DEFAULT_SETTINGS = {
 export const DEFAULT_PARTS = DEFAULT_SETTINGS.pots.map(({id, percent}) => ({id, percent}));
 export const MAX_POTS = 10;
 
+// Lijntekeningen (24x24) waaruit elk potje kan kiezen; 'coin' is het algemene icoon.
+export const ICONS = {
+  coin: {label: 'Algemeen', path: 'M12 21a9 9 0 100-18 9 9 0 000 18M15 9.5c-.7-1-1.7-1.5-3-1.5-2 0-3 1.8-3 4s1 4 3 4c1.3 0 2.3-.5 3-1.5M7.5 11h5M7.5 13.5h5'},
+  home: {label: 'Huis', path: 'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6'},
+  plant: {label: 'Groei', path: 'M12 21v-9M12 12C12 8 9 6 4 6c0 4 3 6 8 6M12 14c0-4 3-6 8-6 0 4-3 6-8 6'},
+  shield: {label: 'Veiligheid', path: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'},
+  smile: {label: 'Plezier', path: 'M12 21a9 9 0 100-18 9 9 0 000 18M8 14c1 1.5 2.4 2 4 2s3-.5 4-2M9 9.5v.5M15 9.5v.5'},
+  suitcase: {label: 'Vakantie', path: 'M5 8h14a1 1 0 011 1v10a1 1 0 01-1 1H5a1 1 0 01-1-1V9a1 1 0 011-1M9 8V4h6v4M8 8v12M16 8v12'},
+  lifebuoy: {label: 'Noodfonds', path: 'M12 21a9 9 0 100-18 9 9 0 000 18M12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9'},
+  gift: {label: 'Cadeau', path: 'M5 11h14v9H5zM3 7h18v4H3zM12 7v13M12 7C10 7 7.5 6.5 7.5 4.8S10.5 3 12 7c1.5-4 4.5-3.9 4.5-2.2S14 7 12 7'},
+  car: {label: 'Auto', path: 'M4 17v-5l2-6h12l2 6v5zM4 12h16M7 17v3M17 17v3M7.5 14.5h1M15.5 14.5h1'},
+  cart: {label: 'Boodschappen', path: 'M3 4h2.5l2.2 11h9.8L20 7H6.3M9 19.5v.5M16.5 19.5v.5'},
+  heart: {label: 'Gezondheid', path: 'M12 20s-8-4.6-8-10.5C4 6.500 6 5 8.200 5c1.800 0 3.100 1 3.800 2.300C12.700 6 14 5 15.800 5 18 5 20 6.500 20 9.500 20 15.400 12 20 12 20z'},
+  study: {label: 'Studie', path: 'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6'},
+  phone: {label: 'Telefoon', path: 'M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1M11 18h2'},
+  paw: {label: 'Huisdier', path: 'M6 12.5a1.500 2 0 100-4 1.500 2 0 000 4M9.500 8.500a1.500 2 0 100-4 1.500 2 0 000 4M14.500 8.500a1.500 2 0 100-4 1.500 2 0 000 4M18 12.500a1.500 2 0 100-4 1.500 2 0 000 4M7.500 18c0-2.500 2.500-5.500 4.500-5.500s4.500 3 4.500 5.500c0 2.500-2.500 1-4.500 1s-4.500 1.500-4.500-1z'},
+  wallet: {label: 'Portemonnee', path: 'M4 7h15a1 1 0 011 1v11a1 1 0 01-1 1H5a1 1 0 01-1-1V6a2 2 0 012-2h11v3M15.5 13.5h1'},
+};
+const ICON_BY_ID = {essentials: 'home', growth: 'plant', stability: 'shield', fun: 'smile'};
+const ICON_BY_NAME = {vakantie: 'suitcase', noodfonds: 'lifebuoy', cadeaus: 'gift'};
+export const isIcon = key => Object.hasOwn(ICONS, key);
+export const potIcon = ({id, name = '', icon}) =>
+  isIcon(icon) ? icon : ICON_BY_ID[id] ?? ICON_BY_NAME[name.trim().toLowerCase()] ?? 'coin';
+// Alleen een geldig, zelf gekozen icoon wordt bewaard.
+export const storedPot = ({id, name, percent, icon}) => ({id, name, percent, ...(isIcon(icon) && {icon})});
+
 // Centen rechtstreeks uit de tekst, zodat er geen kommagetallen aan te pas komen.
 export function parseAmount(text) {
   const match = /^(\d{1,9})(?:[.,](\d{1,2}))?$/.exec(String(text).replace(/[\s€]/g, ''));
@@ -45,7 +71,8 @@ export function potRows(entries, settings) {
     const shares = new Set(entries.map(e => (e.parts ?? DEFAULT_PARTS).find(p => p.id === id)?.percent ?? 0));
     // Een potje dat in geen enkele inkomst van de periode voorkomt, krijgt geen "0%".
     const percent = shares.size === 0 ? current.get(id).percent : shares.size === 1 ? [...shares][0] || null : null;
-    return {id, name: current.get(id)?.name ?? settings.oldNames[id] ?? 'Verwijderd potje', percent, cents: pots[id] ?? 0};
+    const name = current.get(id)?.name ?? settings.oldNames[id] ?? 'Verwijderd potje';
+    return {id, name, icon: potIcon(current.get(id) ?? {id, name}), percent, cents: pots[id] ?? 0};
   });
 }
 
@@ -109,7 +136,7 @@ export function sharesDiffer(a, b) {
 export function replacePots(settings, pots, oldNames = {}) {
   const names = {...oldNames, ...settings.oldNames, ...Object.fromEntries(settings.pots.map(p => [p.id, p.name]))};
   for (const pot of pots) delete names[pot.id];
-  return {pots: pots.map(({id, name, percent}) => ({id, name: name.trim(), percent})), oldNames: names};
+  return {pots: pots.map(p => storedPot({...p, name: p.name.trim()})), oldNames: names};
 }
 
 export function isValidDate(s) {

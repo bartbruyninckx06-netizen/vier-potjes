@@ -1,4 +1,4 @@
-import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, yearOverview, isColor, textOn, sharesDiffer, replacePots,
+import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, yearOverview, isColor, textOn, ICONS, potIcon, sharesDiffer, replacePots,
   isValidDate, todayISO, shiftMonth, entriesIn, formatEuro} from './calc.js';
 import {connect, toBackup, fromBackup} from './store.js';
 
@@ -41,15 +41,6 @@ function renderTotals(entries, incomeNode, potsNode) {
 const editable = () => state.ready && !state.settingsBroken && !state.busy;
 const currentParts = () => state.settings.pots.map(({id, percent}) => ({id, percent}));
 
-// Lijntekeningen voor de bekende potjes; elk ander potje krijgt een spaarpot-munt.
-const ICONS = {
-  essentials: 'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6',
-  growth: 'M12 21v-9M12 12C12 8 9 6 4 6c0 4 3 6 8 6M12 14c0-4 3-6 8-6 0 4-3 6-8 6',
-  stability: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
-  fun: 'M12 21a9 9 0 100-18 9 9 0 000 18M8 14c1 1.5 2.4 2 4 2s3-.5 4-2M9 9.5v.5M15 9.5v.5',
-  other: 'M12 21a9 9 0 100-18 9 9 0 000 18M15 9.5c-.7-1-1.7-1.5-3-1.5-2 0-3 1.8-3 4s1 4 3 4c1.3 0 2.3-.5 3-1.5M7.5 11h5M7.5 13.5h5',
-};
-
 function icon(path) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
@@ -68,7 +59,7 @@ function renderCards(entries) {
     const name = element('span', pot.name);
     if (pot.percent !== null) name.append(element('small', `${pot.percent}%`));
     const card = element('li');
-    card.append(icon(ICONS[pot.id] ?? ICONS.other), name, element('strong', known ? formatEuro(pot.cents) : '—'));
+    card.append(icon(ICONS[pot.icon].path), name, element('strong', known ? formatEuro(pot.cents) : '—'));
     return card;
   }));
 }
@@ -290,7 +281,7 @@ $('import-yes').addEventListener('click', async () => {
 
 // Potjes aanpassen
 let potsNumber = 0;
-const draftPots = () => state.draft.map(p => ({id: p.id, name: p.name,
+const draftPots = () => state.draft.map(p => ({id: p.id, name: p.name, icon: p.icon,
   percent: /^\s*\d{1,3}\s*$/.test(p.percent) ? Number(p.percent) : NaN}));
 
 function potsStep(step) {
@@ -331,10 +322,40 @@ function field(pot, key, label) {
   return input;
 }
 
+function iconButton(key, label, onClick) {
+  const button = element('button');
+  button.type = 'button';
+  button.setAttribute('aria-label', label);
+  const drawing = icon(ICONS[key].path);
+  drawing.classList.add('icon');
+  button.append(drawing);
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+// Het rijtje keuzes onder een potje.
+function iconPicker(pot) {
+  const picker = element('div');
+  picker.className = 'picker';
+  picker.append(...Object.entries(ICONS).map(([key, {label}]) => {
+    const button = iconButton(key, label, () => { pot.icon = key; state.picking = null; renderFields(); });
+    button.title = label;
+    button.setAttribute('aria-pressed', String(potIcon(pot) === key));
+    return button;
+  }));
+  return picker;
+}
+
 function renderFields() {
   $('pot-fields').replaceChildren(...state.draft.map((pot, index) => {
     const name = field(pot, 'name', 'Naam van het potje');
     name.maxLength = 30;
+    const choose = iconButton(potIcon(pot), `Icoon van ${pot.name || 'het potje'} kiezen`,
+      () => { state.picking = state.picking === pot.id ? null : pot.id; renderFields(); });
+    choose.className = 'choose';
+    choose.setAttribute('aria-expanded', String(state.picking === pot.id));
+    // Zonder eigen keuze volgt het icoon de naam (bv. Vakantie).
+    name.addEventListener('input', () => choose.querySelector('path').setAttribute('d', ICONS[potIcon(pot)].path));
     const percent = field(pot, 'percent', 'Percentage');
     percent.className = 'percent';
     percent.inputMode = 'numeric';
@@ -347,7 +368,8 @@ function renderFields() {
     remove.setAttribute('aria-label', `Potje ${pot.name} verwijderen`);
     remove.addEventListener('click', () => { state.draft.splice(index, 1); renderFields(); });
     const item = element('li');
-    item.append(name, percent, element('span', '%'), remove);
+    item.append(choose, name, percent, element('span', '%'), remove);
+    if (state.picking === pot.id) item.append(iconPicker(pot));
     return item;
   }));
   showSum();
@@ -398,6 +420,7 @@ $('edit-pots').addEventListener('click', () => {
   $('settings-dialog').close();
   potsNumber += 1;
   state.draft = state.settings.pots.map(p => ({...p, percent: String(p.percent)}));
+  state.picking = null;
   $('save-failure').textContent = '';
   ['pots-save', 'scope-new', 'scope-all', 'scope-yes', 'scope-no'].forEach(id => { $(id).disabled = false; });
   potsStep('edit');
