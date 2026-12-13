@@ -23,7 +23,7 @@ button:disabled { opacity: .45; cursor: default; }
 .month { display: flex; align-items: center; justify-content: space-between; }
 .month button { min-width: 44px; font-size: 1.5rem; }
 #status, #backup-message, #empty { color: var(--muted); }
-#status:empty, #backup-message:empty, #form-error:empty { display: none; }
+#status:empty, #backup-message:empty, #form-error:empty, #save-failure:empty { display: none; }
 .income { display: flex; justify-content: space-between; align-items: baseline; }
 .income strong { font-size: 1.5rem; }
 ul { list-style: none; padding: 0; margin: 0 0 .75rem; }
@@ -44,4 +44,4 @@ dialog h2 { margin-top: 0; }
 dialog button { width: 100%; margin-top: .5rem; }
 label { display: block; margin-bottom: .75rem; }
 input { display: block; width: 100%; padding: 0 .75rem; margin-top: .25rem; }
-#form-error { color: var(--danger); }
+#form-error, #save-failure { color: var(--danger); }

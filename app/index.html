@@ -15,15 +15,16 @@
     <button id="next" type="button" aria-label="Volgende maand">›</button>
   </header>
 
-  <p id="status" role="status"></p>
+  <p id="status" role="status">Gegevens laden…</p>
+  <p id="save-failure" role="alert"></p>
 
   <p class="income"><span>Inkomen</span> <strong id="income"></strong></p>
   <ul id="pots" class="pots"></ul>
 
   <h2>Inkomsten</h2>
-  <p id="empty">Nog geen inkomsten deze maand.</p>
+  <p id="empty" hidden>Nog geen inkomsten deze maand.</p>
   <ul id="entries" class="entries"></ul>
-  <button id="add" type="button" class="primary">+ Inkomst toevoegen</button>
+  <button id="add" type="button" class="primary" disabled>+ Inkomst toevoegen</button>
 
   <section>
     <h2 id="year-title"></h2>
@@ -33,7 +34,7 @@
 
   <section class="backup">
     <button id="export" type="button" hidden>Reservekopie bewaren</button>
-    <button id="import" type="button">Reservekopie terugzetten</button>
+    <button id="import" type="button" disabled>Reservekopie terugzetten</button>
     <input id="file" type="file" accept=".json,application/json" hidden>
     <p id="backup-message" role="status"></p>
   </section>

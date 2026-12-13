@@ -58,7 +58,12 @@ function render() {
   $('export').disabled = !state.ready;
 }
 
+// Elk geopend formulier krijgt een nummer, zodat een trage bewaaractie weet of haar formulier er nog is.
+let formNumber = 0;
+
 function openForm(entry) {
+  formNumber += 1;
+  $('save-failure').textContent = '';
   state.editing = entry;
   $('form-title').textContent = entry ? 'Inkomst wijzigen' : 'Inkomst toevoegen';
   $('amount').value = entry ? (entry.cents / 100).toFixed(2).replace('.', ',') : '';
@@ -71,17 +76,21 @@ function openForm(entry) {
   $('form-dialog').showModal();
 }
 
+// Geeft alleen true als de actie lukte én het formulier nog open is.
 async function write(action, failure) {
+  const number = formNumber;
+  const stillOpen = () => number === formNumber && $('form-dialog').open;
   $('form-error').textContent = '';
   $('save').disabled = $('delete-yes').disabled = true;
   try {
     await action();
-    return true;
+    return stillOpen();
   } catch {
-    $('form-error').textContent = failure;
+    // Is het formulier intussen gesloten, dan komt de melding op het hoofdscherm.
+    $(stillOpen() ? 'form-error' : 'save-failure').textContent = failure;
     return false;
   } finally {
-    $('save').disabled = $('delete-yes').disabled = false;
+    if (number === formNumber) $('save').disabled = $('delete-yes').disabled = false;
   }
 }
 
