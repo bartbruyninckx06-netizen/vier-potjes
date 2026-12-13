@@ -65,4 +65,5 @@ select { display: block; width: 100%; padding: 0 .75rem; margin-top: .25rem; }
 dialog #suggestion-buttons button { width: auto; }
 dialog #pot-fields button { width: 44px; flex: none; margin: 0; padding: 0; }
 dialog button.back { width: auto; margin: 0 0 .75rem; }
+dialog button.close { width: 44px; margin: 0 0 .75rem; padding: 0; }
 dialog .month button { width: 44px; flex: none; margin: 0; padding: 0; }
