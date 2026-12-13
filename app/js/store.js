@@ -1,4 +1,4 @@
-import {isValidDate, potsError, DEFAULT_SETTINGS, DEFAULT_PARTS} from './calc.js';
+import {isValidDate, potsError, translateNames, DEFAULT_SETTINGS, DEFAULT_PARTS} from './calc.js';
 
 const APP = 'vier-potjes';
 const SETTINGS_ID = 'instellingen';
@@ -30,7 +30,7 @@ function toSettings(data) {
     && typeof data.oldNames === 'object' && data.oldNames !== null
     && Object.values(data.oldNames).every(n => typeof n === 'string');
   return valid
-    ? {pots: pots.map(({id, name, percent}) => ({id, name, percent})), oldNames: {...data.oldNames}}
+    ? translateNames({pots: pots.map(({id, name, percent}) => ({id, name, percent})), oldNames: {...data.oldNames}})
     : null;
 }
 

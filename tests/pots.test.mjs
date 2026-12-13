@@ -17,7 +17,7 @@ test('totalen mengen oude en nieuwe verdeling', () =>
 test('verwijderd potje blijft zichtbaar zolang er geld in zit', () => {
   const settings = replacePots(DEFAULT_SETTINGS, two);
   const rows = potRows([old], settings);
-  assert.deepEqual(rows.map(r => r.name), ['Sparen', 'Rest', 'Essentials', 'Growth', 'Stability', 'Fun money']);
+  assert.deepEqual(rows.map(r => r.name), ['Sparen', 'Rest', 'Noodzakelijk', 'Groei', 'Stabiliteit', 'Plezier']);
   assert.deepEqual(rows.map(r => r.percent), [null, null, 50, 25, 15, 10]);
   assert.deepEqual(potRows([], settings).map(r => [r.name, r.percent]), [['Sparen', 70], ['Rest', 30]]);
 });
@@ -65,4 +65,18 @@ test('reservekopie bevat de potjes en oude kopieën werken nog', () => {
 test('stelt drie potjes voor en laat bestaande namen weg', () => {
   assert.deepEqual(suggestions(DEFAULT_SETTINGS.pots), ['Vakantie', 'Noodfonds', 'Cadeaus']);
   assert.deepEqual(suggestions([{name: ' vakantie '}]), ['Noodfonds', 'Cadeaus']);
+});
+test('bewaarde Engelse standaardnamen worden Nederlands, eigen namen blijven', async () => {
+  const claude = createFakeClaude();
+  const collection = (await claude.use('db')).collection('data/users/lokaal');
+  await collection.doc('instellingen').set({
+    pots: [{id: 'essentials', name: 'Essentials', percent: 50}, {id: 'growth', name: 'Sparen', percent: 25},
+           {id: 'stability', name: 'Stability', percent: 15}, {id: 'x', name: 'Stabiliteit', percent: 10}],
+    oldNames: {fun: 'Fun money'},
+  });
+  const data = await next(await connect(claude));
+  assert.equal(data.settingsBroken, false);
+  // "Stability" blijft staan: een ander potje heet al "Stabiliteit".
+  assert.deepEqual(data.settings.pots.map(p => p.name), ['Noodzakelijk', 'Sparen', 'Stability', 'Stabiliteit']);
+  assert.deepEqual(data.settings.oldNames, {fun: 'Plezier'});
 });

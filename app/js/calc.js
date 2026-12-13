@@ -1,9 +1,9 @@
 export const DEFAULT_SETTINGS = {
   pots: [
-    {id: 'essentials', name: 'Essentials', percent: 50},
-    {id: 'growth', name: 'Growth', percent: 25},
-    {id: 'stability', name: 'Stability', percent: 15},
-    {id: 'fun', name: 'Fun money', percent: 10},
+    {id: 'essentials', name: 'Noodzakelijk', percent: 50},
+    {id: 'growth', name: 'Groei', percent: 25},
+    {id: 'stability', name: 'Stabiliteit', percent: 15},
+    {id: 'fun', name: 'Plezier', percent: 10},
   ],
   oldNames: {},
 };
@@ -47,6 +47,21 @@ export function potRows(entries, settings) {
     const percent = shares.size === 0 ? current.get(id).percent : shares.size === 1 ? [...shares][0] || null : null;
     return {id, name: current.get(id)?.name ?? settings.oldNames[id] ?? 'Verwijderd potje', percent, cents: pots[id] ?? 0};
   });
+}
+
+// Vroegere Engelse standaardnamen. Alleen een ongewijzigde naam wordt vertaald.
+const ENGLISH = {essentials: 'Essentials', growth: 'Growth', stability: 'Stability', fun: 'Fun money'};
+
+export function translateNames({pots, oldNames}) {
+  const used = new Set(pots.map(p => p.name.trim().toLowerCase()));
+  const dutch = (id, name) => {
+    const standard = DEFAULT_SETTINGS.pots.find(p => p.id === id);
+    return name === ENGLISH[id] && standard && !used.has(standard.name.toLowerCase()) ? standard.name : name;
+  };
+  return {
+    pots: pots.map(p => ({...p, name: dutch(p.id, p.name)})),
+    oldNames: Object.fromEntries(Object.entries(oldNames).map(([id, name]) => [id, dutch(id, name)])),
+  };
 }
 
 const SUGGESTIONS = ['Vakantie', 'Noodfonds', 'Cadeaus'];

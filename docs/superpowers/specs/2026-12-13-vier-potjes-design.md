@@ -101,6 +101,7 @@ Status: goedgekeurd op 13 december 2026. Vervangt "Percentages aanpassen" onder 
 - Een nieuwe naam geldt overal.
 - Een verwijderd potje blijft zichtbaar in maanden en jaren waarin er geld in zit.
 - Restcenten gaan naar het eerste potje.
+- Alle standaardnamen zijn Nederlands: Noodzakelijk, Groei, Stabiliteit, Plezier. Ongewijzigde Engelse namen van vroeger worden vertaald.
 - Bestaande inkomsten krijgen de startverdeling. De reservekopie bevat ook de potjes; oude reservekopieën blijven bruikbaar.
 
 **Aanpakken**
