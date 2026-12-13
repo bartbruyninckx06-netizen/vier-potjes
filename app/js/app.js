@@ -338,6 +338,10 @@ function renderFields() {
     const percent = field(pot, 'percent', 'Percentage');
     percent.className = 'percent';
     percent.inputMode = 'numeric';
+    // Het vakje is zo breed als het getal dat erin staat.
+    const fit = () => percent.style.setProperty('--digits', Math.max(1, percent.value.length));
+    percent.addEventListener('input', fit);
+    fit();
     const remove = element('button', '✕');
     remove.type = 'button';
     remove.setAttribute('aria-label', `Potje ${pot.name} verwijderen`);

@@ -84,7 +84,7 @@ select { display: block; width: 100%; padding: 0 .75rem; margin-top: .25rem; }
 .pots li span { min-width: 0; overflow-wrap: anywhere; }
 #pot-fields li { display: flex; gap: .4rem; align-items: center; margin-bottom: .4rem; }
 #pot-fields input { margin: 0; }
-#pot-fields input.percent { width: 4rem; flex: none; text-align: right; }
+#pot-fields input.percent { width: calc(var(--digits, 2) * 1ch + 1.75rem); min-width: 44px; flex: none; text-align: center; font-variant-numeric: tabular-nums; }
 #suggestions p { margin: .75rem 0 0; color: var(--muted); }
 #suggestion-buttons { display: flex; flex-wrap: wrap; gap: .4rem; }
 dialog #suggestion-buttons button { width: auto; }
