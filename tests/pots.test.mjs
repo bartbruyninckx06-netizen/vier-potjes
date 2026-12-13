@@ -64,7 +64,7 @@ test('reservekopie bevat de potjes en oude kopieën werken nog', () => {
 });
 test('stelt drie potjes voor en laat bestaande namen weg', () => {
   assert.deepEqual(suggestions(DEFAULT_SETTINGS.pots), ['Vakantie', 'Noodfonds', 'Cadeaus']);
-  assert.deepEqual(suggestions([{name: ' vakantie '}]), ['Noodfonds', 'Cadeaus']);
+  assert.deepEqual(suggestions([{name: ' vakantie '}]), ['Noodfonds', 'Cadeaus', 'Auto']);
 });
 test('bewaarde Engelse standaardnamen worden Nederlands, eigen namen blijven', async () => {
   const claude = createFakeClaude();

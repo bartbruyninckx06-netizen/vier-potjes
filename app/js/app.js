@@ -297,7 +297,9 @@ function showSum() {
   $('pot-total').textContent = `Samen: ${sum}%`;
   const full = state.draft.length >= MAX_POTS;
   $('pot-add').disabled = full;
-  const names = suggestions(state.draft);
+  const names = suggestions(state.draft, state.suggestionStart);
+  // Vernieuwen heeft alleen zin als er meer zijn dan er getoond worden.
+  $('suggestion-refresh').hidden = suggestions(state.draft, state.suggestionStart + 3).join() === names.join();
   $('suggestions').hidden = full || names.length === 0;
   $('suggestion-buttons').replaceChildren(...names.map(name => {
     const button = element('button', `+ ${name}`);
@@ -462,6 +464,7 @@ function renderFields() {
   showSum();
 }
 
+$('suggestion-refresh').addEventListener('click', () => { state.suggestionStart += 3; showSum(); });
 $('pot-search').addEventListener('input', filterFields);
 // Enter in het zoekveld mag de potjes niet bewaren.
 $('pot-search').addEventListener('keydown', event => { if (event.key === 'Enter') event.preventDefault(); });
@@ -512,6 +515,7 @@ $('edit-pots').addEventListener('click', () => {
   state.draft = state.settings.pots.map(p => ({...p, percent: String(p.percent)}));
   state.picking = null;
   $('pot-search').value = '';
+  state.suggestionStart = 0;
   $('save-failure').textContent = '';
   ['pots-save', 'scope-new', 'scope-all', 'scope-yes', 'scope-no'].forEach(id => { $(id).disabled = false; });
   potsStep('edit');

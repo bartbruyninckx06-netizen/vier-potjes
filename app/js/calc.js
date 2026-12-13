@@ -29,7 +29,10 @@ export const ICONS = {
   wallet: {label: 'Portemonnee', path: 'M4 7h15a1 1 0 011 1v11a1 1 0 01-1 1H5a1 1 0 01-1-1V6a2 2 0 012-2h11v3M15.5 13.5h1'},
 };
 const ICON_BY_ID = {essentials: 'home', growth: 'plant', stability: 'shield', fun: 'smile'};
-const ICON_BY_NAME = {vakantie: 'suitcase', noodfonds: 'lifebuoy', cadeaus: 'gift'};
+const SUGGESTED = {Vakantie: 'suitcase', Noodfonds: 'lifebuoy', Cadeaus: 'gift', Auto: 'car', Boodschappen: 'cart',
+  Gezondheid: 'heart', Studie: 'study', Telefoon: 'phone', Huisdier: 'paw', Huur: 'home', Spaargeld: 'wallet', Uitgaan: 'smile'};
+export const SUGGESTIONS = Object.keys(SUGGESTED);
+const ICON_BY_NAME = Object.fromEntries(Object.entries(SUGGESTED).map(([name, key]) => [name.toLowerCase(), key]));
 export const isIcon = key => Object.hasOwn(ICONS, key);
 export const potIcon = ({id, name = '', icon}) =>
   isIcon(icon) ? icon : ICON_BY_ID[id] ?? ICON_BY_NAME[name.trim().toLowerCase()] ?? 'coin';
@@ -91,11 +94,11 @@ export function translateNames({pots, oldNames}) {
   };
 }
 
-const SUGGESTIONS = ['Vakantie', 'Noodfonds', 'Cadeaus'];
-
-export function suggestions(pots) {
+// Drie nog niet gebruikte suggesties, vanaf offset en rondlopend.
+export function suggestions(pots, offset = 0) {
   const used = new Set(pots.map(p => p.name.trim().toLowerCase()));
-  return SUGGESTIONS.filter(name => !used.has(name.toLowerCase()));
+  const free = SUGGESTIONS.filter(name => !used.has(name.toLowerCase()));
+  return Array.from({length: Math.min(3, free.length)}, (_, i) => free[(offset + i) % free.length]);
 }
 
 export const isColor = s => typeof s === 'string' && /^#[0-9a-f]{6}$/i.test(s);

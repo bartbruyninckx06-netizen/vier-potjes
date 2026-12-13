@@ -153,3 +153,8 @@ dialog #pot-fields button.handle { width: 22px; min-width: 22px; }
 dialog .dialog-bar button { width: auto; margin: 0 0 .75rem; padding: 0 1rem; }
 dialog .dialog-bar #pot-add { width: 44px; min-width: 44px; padding: 0; }
 dialog .dialog-bar #pot-add[hidden] { display: none; }
+/* Suggesties: kop met vernieuwknop ernaast. */
+.suggestion-head { display: flex; align-items: center; justify-content: space-between; margin: .5rem 0; }
+#suggestions .suggestion-head p { margin: 0; }
+dialog #suggestion-refresh { width: 44px; min-width: 44px; margin: 0; padding: 0; }
+dialog #suggestion-refresh[hidden] { display: none; }
