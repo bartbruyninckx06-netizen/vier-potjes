@@ -1,5 +1,5 @@
 import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, yearOverview, isColor, textOn, ICONS, potIcon, moved, matchesSearch, dropIndex, iconGroups, sharesDiffer, replacePots,
-  isValidDate, todayISO, shiftMonth, entriesIn, formatEuro, nextOrder, addColor, replaceColor, hsvToHex, hexToHsv, repeatable, cardRows, spentIn, goalInfo, calendarDays} from './calc.js';
+  isValidDate, todayISO, shiftMonth, entriesIn, formatEuro, nextOrder, addColor, replaceColor, hsvToHex, hexToHsv, repeatable, cardRows, spentIn, goalInfo, calendarDays, FONTS, fontById, fontStack, fontLinks} from './calc.js';
 import {connect, toBackup, fromBackup} from './store.js';
 
 const $ = id => document.getElementById(id);
@@ -422,6 +422,8 @@ $('year-close').addEventListener('click', () => $('year-dialog').close());
 
 $('open-settings').addEventListener('click', () => {
   $('backup-message').textContent = '';
+  // De voorbeelden op de tegels hebben hun lettertype nodig; pas nu laden.
+  FONTS.forEach(loadFont);
   $('settings-dialog').showModal();
 });
 $('settings-close').addEventListener('click', () => $('settings-dialog').close());
@@ -440,6 +442,42 @@ $('theme').addEventListener('change', () => {
   applyTheme($('theme').value);
   try { localStorage.setItem(THEME_KEY, $('theme').value); } catch {}
 });
+
+// Lettertype: ook een voorkeur voor dit toestel. De standaard staat al in de pagina en de stijl.
+const FONT_KEY = 'vier-potjes-letter';
+const loadedFonts = new Set([FONTS[0].id]);
+function loadFont(font) {
+  if (loadedFonts.has(font.id)) return;
+  loadedFonts.add(font.id);
+  for (const href of fontLinks(font)) {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    document.head.append(link);
+  }
+}
+function applyFont(font) {
+  loadFont(font);
+  if (font === FONTS[0]) document.documentElement.style.removeProperty('--font');
+  else document.documentElement.style.setProperty('--font', fontStack(font));
+  for (const tile of $('font-tiles').children) tile.setAttribute('aria-pressed', String(tile.dataset.font === font.id));
+}
+$('font-tiles').replaceChildren(...FONTS.map(font => {
+  const tile = element('button');
+  tile.type = 'button';
+  tile.dataset.font = font.id;
+  const sample = element('b', 'Aa 12');
+  sample.style.fontFamily = fontStack(font);
+  tile.append(sample, element('small', font.name));
+  tile.addEventListener('click', () => {
+    applyFont(font);
+    try { localStorage.setItem(FONT_KEY, font.id); } catch {}
+  });
+  return tile;
+}));
+let savedFont = null;
+try { savedFont = localStorage.getItem(FONT_KEY); } catch {}
+applyFont(fontById(savedFont));
 
 const COLOR_KEY = 'vier-potjes-kleur';
 const COLORS = [['Groen', '#5cff4a'], ['Blauw', '#3b9dff'], ['Paars', '#9b6bff'], ['Roze', '#ff5fa8'], ['Oranje', '#ff9f1c'], ['Rood', '#ff4d4d']];

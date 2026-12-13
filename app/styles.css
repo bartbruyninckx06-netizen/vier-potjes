@@ -28,7 +28,7 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 Quicksand, "Instrument Sans", system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 var(--font, Quicksand, "Instrument Sans", system-ui, sans-serif); }
 main { max-width: 30rem; margin: 0 auto; padding: 1rem; }
 h1 { font-size: 1.25rem; margin: 0; text-transform: capitalize; }
 h2 { font-size: 1rem; margin: 1.5rem 0 .5rem; }
@@ -315,3 +315,9 @@ dialog #date-open .icon { flex: none; width: 1.3rem; height: 1.3rem; margin: 0; 
 dialog #date-grid button { width: 100%; min-width: 0; min-height: 0; aspect-ratio: 1; margin: 0; padding: 0; border-color: transparent; border-radius: 50%; background: none; backdrop-filter: none; font-variant-numeric: tabular-nums; }
 dialog #date-grid button[aria-current="date"] { border-color: var(--accent); }
 dialog #date-grid button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+/* Tegels om het lettertype te kiezen. */
+#font-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-bottom: .75rem; }
+dialog #font-tiles button { margin: 0; padding: .4rem .2rem; line-height: 1.2; }
+#font-tiles b { display: block; font-size: 1.3rem; font-weight: 600; }
+#font-tiles small { display: block; font-size: .75rem; color: var(--muted); }
+dialog #font-tiles button[aria-pressed="true"] { border: 2px solid var(--accent); }

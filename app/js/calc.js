@@ -313,5 +313,22 @@ export function calendarDays(month) {
   return {blank, days: Array.from({length: count}, (_, i) => `${month}-${pad(i + 1)}`)};
 }
 
+// Lettertypeparen: letters en cijfers die bij elkaar passen. De gewichten zijn die welke Google Fonts heeft.
+export const FONTS = [
+  {id: 'standaard', name: 'Standaard', text: 'Instrument Sans', digits: 'Quicksand'},
+  {id: 'strak', name: 'Strak', text: 'Figtree', digits: 'Outfit'},
+  {id: 'elegant', name: 'Elegant', text: 'DM Sans', digits: 'DM Serif Display', digitWeights: '400'},
+  {id: 'stevig', name: 'Stevig', text: 'Work Sans', digits: 'Oswald', digitWeights: '500;600'},
+  {id: 'zakelijk', name: 'Zakelijk', text: 'IBM Plex Sans', digits: 'IBM Plex Mono'},
+  {id: 'handschrift', name: 'Handschrift', text: 'Patrick Hand', textWeights: '400', digits: 'Kalam', digitWeights: '400;700'},
+];
+export const fontById = id => FONTS.find(f => f.id === id) ?? FONTS[0];
+export const fontStack = ({text, digits}) => `"${digits}", "${text}", system-ui, sans-serif`;
+export function fontLinks({text, digits, textWeights = '400;500;600;700', digitWeights = '500;600;700'}) {
+  const url = (family, weights, extra = '') =>
+    `https://fonts.googleapis.com/css2?family=${family.replaceAll(' ', '+')}:wght@${weights}${extra}&display=swap`;
+  return [url(text, textWeights), url(digits, digitWeights, `&text=${encodeURIComponent('0123456789€.,%/+−-')}`)];
+}
+
 const euro = new Intl.NumberFormat('nl-BE', {style: 'currency', currency: 'EUR'});
 export const formatEuro = cents => euro.format(cents / 100);
