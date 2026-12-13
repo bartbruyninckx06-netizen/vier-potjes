@@ -285,7 +285,6 @@ $('form').addEventListener('submit', async event => {
 });
 
 $('delete').addEventListener('click', () => { $('confirm-delete').hidden = false; $('delete').hidden = true; });
-$('delete-no').addEventListener('click', () => { $('confirm-delete').hidden = true; $('delete').hidden = false; });
 $('delete-yes').addEventListener('click', async () => {
   if (await write(() => store.remove(state.editing.id), 'Verwijderen is niet gelukt.')) $('form-dialog').close();
 });
