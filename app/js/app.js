@@ -373,7 +373,7 @@ function openIcons(pot) {
   $('icon-title').textContent = pot.name.trim() ? `Icoon voor ${pot.name.trim()}` : 'Kies een icoon';
   renderIcons();
   $('icon-dialog').showModal();
-  $('icon-dialog').scrollTop = 0;
+  $('icon-groups').scrollTop = 0;
 }
 
 $('icon-back').addEventListener('click', () => $('icon-dialog').close());

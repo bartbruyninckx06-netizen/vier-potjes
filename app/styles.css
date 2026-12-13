@@ -175,9 +175,14 @@ dialog #suggestion-buttons button:nth-child(3) { grid-column: 1 / -1; }
 }
 /* Drie even grote vakjes: de derde staat in het midden op de tweede rij. */
 dialog #suggestion-buttons button:nth-child(3) { justify-self: center; width: calc(50% - .2rem); }
-/* Icoonkiezer: volledig scherm, ondoorzichtig zodat het venster eronder niet stoort. */
-dialog#icon-dialog { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; background: var(--bg); backdrop-filter: none; overflow-y: auto; }
-.icon-page { max-width: 28rem; margin: 0 auto; }
+/* Icoonkiezer: een kader in het midden met vaste hoogte, zodat zoeken het niet doet verspringen. */
+dialog#icon-dialog { height: min(80dvh, 32rem); background: var(--bg); backdrop-filter: none; overflow: hidden; }
+dialog#icon-dialog[open] { display: flex; flex-direction: column; }
+/* Terug, titel en zoekbalk blijven staan; alleen de iconen scrollen. */
+.icon-page { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.icon-page > * { flex: none; }
+.icon-page .back { align-self: flex-start; }
+.icon-page #icon-groups { flex: 1; min-height: 0; overflow-y: auto; padding: 0 4px 4px; margin: 0 -4px; }
 #icon-search { display: block; width: 100%; padding: 0 .9rem; }
 .icon-grid { display: grid; grid-template-columns: repeat(5, 48px); justify-content: space-between; gap: .6rem .25rem; margin-top: .5rem; }
 dialog .icon-grid button { width: 48px; height: 48px; margin: 0; padding: 0; border-radius: 50%; }
