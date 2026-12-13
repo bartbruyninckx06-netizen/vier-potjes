@@ -248,7 +248,6 @@ function renderSwatches() {
     button.addEventListener('click', () => chooseColor(color));
     return button;
   }));
-  $('color-hint').hidden = !editing;
   $('color-edit').hidden = ownColors.length === 0;
   $('color-edit').setAttribute('aria-pressed', String(editing));
   // Staat de lijst opnieuw, dan klopt ook weer welk bolletje ingedrukt is.
