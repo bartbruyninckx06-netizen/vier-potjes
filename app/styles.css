@@ -125,12 +125,10 @@ input[type="color"] { padding: .25rem; cursor: pointer; }
 /* Eigen iconen (tandwiel en hoekpijl), in de kleur van de app. */
 .icon { display: block; margin: 0 auto; width: 1.5rem; height: 1.5rem; fill: none; stroke: var(--icon); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 button.back .icon { display: inline-block; margin: 0; width: 1.1rem; height: 1.1rem; vertical-align: -.2rem; }
-/* Icoonkeuze per potje: knop vooraan in de rij, keuzes eronder. */
+/* Icoonkeuze per potje: knop vooraan in de rij. */
 #pot-fields li { flex-wrap: wrap; }
 #pot-fields input:not(.percent) { flex: 1 1 0; min-width: 0; width: auto; }
 dialog #pot-fields button { width: 44px; min-width: 44px; flex: none; margin: 0; padding: 0; }
-.picker { flex-basis: 100%; display: grid; grid-template-columns: repeat(5, 44px); justify-content: space-between; gap: .5rem .25rem; padding: .25rem 0 .5rem; }
-dialog #pot-fields .picker button[aria-pressed="true"] { border: 2px solid var(--accent); background: var(--card); }
 /* Sluitkruisje van de instellingen rechtsboven. */
 dialog button.close { display: block; margin-left: auto; }
 /* Potjes aanpassen: volgorde, zoeken en scrollen. */
@@ -177,3 +175,15 @@ dialog #suggestion-buttons button:nth-child(3) { grid-column: 1 / -1; }
 }
 /* Drie even grote vakjes: de derde staat in het midden op de tweede rij. */
 dialog #suggestion-buttons button:nth-child(3) { justify-self: center; width: calc(50% - .2rem); }
+/* Icoonkiezer: volledig scherm, ondoorzichtig zodat het venster eronder niet stoort. */
+dialog#icon-dialog { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; background: var(--bg); backdrop-filter: none; overflow-y: auto; }
+.icon-page { max-width: 28rem; margin: 0 auto; }
+#icon-search { display: block; width: 100%; padding: 0 .9rem; }
+.icon-grid { display: grid; grid-template-columns: repeat(5, 48px); justify-content: space-between; gap: .6rem .25rem; margin-top: .5rem; }
+dialog .icon-grid button { width: 48px; height: 48px; margin: 0; padding: 0; border-radius: 50%; }
+dialog .icon-grid button[aria-pressed="true"] { background: var(--accent-fill); border-color: transparent; }
+.icon-grid button[aria-pressed="true"] .icon { stroke: var(--on-accent); }
+@media (prefers-reduced-motion: no-preference) {
+  dialog#icon-dialog[open] { animation: omhoog .25s ease-out; }
+}
+@keyframes omhoog { from { opacity: 0; transform: translateY(24px); } }

@@ -1,4 +1,4 @@
-import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, yearOverview, isColor, textOn, ICONS, potIcon, moved, matchesSearch, dropIndex, sharesDiffer, replacePots,
+import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, yearOverview, isColor, textOn, ICONS, potIcon, moved, matchesSearch, dropIndex, iconGroups, sharesDiffer, replacePots,
   isValidDate, todayISO, shiftMonth, entriesIn, formatEuro} from './calc.js';
 import {connect, toBackup, fromBackup} from './store.js';
 
@@ -343,18 +343,41 @@ function iconButton(key, label, onClick) {
   return button;
 }
 
-// Het rijtje keuzes onder een potje.
-function iconPicker(pot) {
-  const picker = element('div');
-  picker.className = 'picker';
-  picker.append(...Object.entries(ICONS).map(([key, {label}]) => {
-    const button = iconButton(key, label, () => { pot.icon = key; state.picking = null; renderFields(); });
-    button.title = label;
-    button.setAttribute('aria-pressed', String(potIcon(pot) === key));
-    return button;
+// De icoonkiezer: een volledig scherm bovenop 'Potjes aanpassen'.
+function renderIcons() {
+  const pot = state.draft.find(p => p.id === state.picking);
+  if (!pot) return;
+  const groups = iconGroups($('icon-search').value);
+  $('icon-none').hidden = groups.length > 0;
+  $('icon-groups').replaceChildren(...groups.flatMap(({title, keys}) => {
+    const grid = element('div');
+    grid.className = 'icon-grid';
+    grid.append(...keys.map(key => {
+      const button = iconButton(key, ICONS[key].label, () => {
+        pot.icon = key;
+        $('icon-dialog').close();
+        renderFields();
+        [...$('pot-fields').children].find(li => li.dataset.id === pot.id)?.querySelector('.choose').focus();
+      });
+      button.title = ICONS[key].label;
+      button.setAttribute('aria-pressed', String(potIcon(pot) === key));
+      return button;
+    }));
+    return [element('h3', title), grid];
   }));
-  return picker;
 }
+
+function openIcons(pot) {
+  state.picking = pot.id;
+  $('icon-search').value = '';
+  $('icon-title').textContent = pot.name.trim() ? `Icoon voor ${pot.name.trim()}` : 'Kies een icoon';
+  renderIcons();
+  $('icon-dialog').showModal();
+  $('icon-dialog').scrollTop = 0;
+}
+
+$('icon-back').addEventListener('click', () => $('icon-dialog').close());
+$('icon-search').addEventListener('input', renderIcons);
 
 // Zoeken verschijnt pas bij meer dan vijf potjes. Tijdens het zoeken kun je niet slepen.
 function filterFields() {
@@ -399,10 +422,6 @@ function startDrag(event) {
   event.preventDefault();
   const list = $('pot-fields');
   const item = event.currentTarget.closest('li');
-  // Een open icoonkeuze zou de rij veel te hoog maken om te slepen.
-  list.querySelector('.picker')?.remove();
-  list.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
-  state.picking = null;
   item.classList.add('dragging');
   let y = event.clientY;
   let frame;
@@ -444,9 +463,9 @@ function renderFields() {
     const name = field(pot, 'name', 'Naam van het potje');
     name.maxLength = 30;
     const choose = iconButton(potIcon(pot), `Icoon van ${pot.name || 'het potje'} kiezen`,
-      () => { state.picking = state.picking === pot.id ? null : pot.id; renderFields(); });
+      () => openIcons(pot));
     choose.className = 'choose';
-    choose.setAttribute('aria-expanded', String(state.picking === pot.id));
+    choose.setAttribute('aria-haspopup', 'dialog');
     // Zonder eigen keuze volgt het icoon de naam (bv. Vakantie).
     name.addEventListener('input', () => choose.querySelector('path').setAttribute('d', ICONS[potIcon(pot)].path));
     const percent = field(pot, 'percent', 'Percentage');
@@ -463,7 +482,6 @@ function renderFields() {
     const item = element('li');
     item.dataset.id = pot.id;
     item.append(dragHandle(pot, index), choose, name, percent, element('span', '%'), remove);
-    if (state.picking === pot.id) item.append(iconPicker(pot));
     return item;
   }));
   filterFields();

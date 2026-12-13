@@ -43,6 +43,20 @@ export const ICONS = {
   bike: {label: 'Fiets', path: 'M6 20a3.500 3.500 0 100-7 3.500 3.500 0 000 7M18 20a3.500 3.500 0 100-7 3.500 3.500 0 000 7M6 16.500 9.500 9H15l3 7.500M9.500 9l3 7.500L15 9M8 6h3M15 9V6h2'},
   book: {label: 'Boeken', path: 'M12 6c-2-2-5-2-8-1v13c3-1 6-1 8 1 2-2 5-2 8-1V5c-3-1-6-1-8 1zM12 6v13'},
 };
+const ICON_GROUPS = {
+  'Geld en sparen': ['coin', 'wallet', 'plant', 'shield', 'lifebuoy', 'chart', 'receipt', 'hourglass'],
+  'Wonen': ['home', 'bolt', 'wifi', 'phone', 'sofa', 'tool', 'cart'],
+  'Vervoer': ['car', 'bus', 'bike'],
+  'Vrije tijd': ['smile', 'suitcase', 'food', 'sport', 'tv', 'book', 'gift'],
+  'Gezin en gezondheid': ['heart', 'baby', 'paw', 'study', 'shirt'],
+};
+// De groepen voor de kiezer; zoeken gaat op de naam van het icoon of van de groep.
+export function iconGroups(query) {
+  return Object.entries(ICON_GROUPS)
+    .map(([title, keys]) => ({title, keys: matchesSearch(title, query) ? keys : keys.filter(key => matchesSearch(ICONS[key].label, query))}))
+    .filter(group => group.keys.length > 0);
+}
+
 const ICON_BY_ID = {essentials: 'home', growth: 'plant', stability: 'shield', fun: 'smile'};
 const SUGGESTED = {Vakantie: 'suitcase', Noodfonds: 'lifebuoy', Cadeaus: 'gift', Auto: 'car', Boodschappen: 'cart',
   Gezondheid: 'heart', Studie: 'study', Telefoon: 'phone', Huisdier: 'paw', Huur: 'home', Spaargeld: 'wallet', Uitgaan: 'smile',
