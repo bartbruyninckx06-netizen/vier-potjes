@@ -94,7 +94,7 @@ Status: goedgekeurd op 13 december 2026. Vervangt "Percentages aanpassen" onder 
 
 **Regels**
 - Knop "Potjes aanpassen" opent een scherm met per potje een naam en een percentage, plus toevoegen en verwijderen.
-- Bewaren kan alleen als het samen 100% is. Hele percentages, elk minstens 1. Hoogstens 10 potjes. Namen zijn niet leeg, hoogstens 30 tekens en verschillend.
+- Bewaren kan alleen als het samen 100% is. Hele percentages, elk minstens 1. Hoogstens 50 potjes. Namen zijn niet leeg, hoogstens 30 tekens en verschillend.
 - Zijn percentages of potjes gewijzigd (niet alleen namen) en zijn er al inkomsten, dan vraagt de app: "Alleen nieuwe inkomsten" of "Alle inkomsten". "Alle" vraagt een extra bevestiging, want de oude verdeling is daarna weg.
 - "Nieuw" betekent: na de wijziging ingevoerd, welke datum je ook kiest.
 - Een bestaande inkomst wijzigen behoudt haar eigen verdeling.

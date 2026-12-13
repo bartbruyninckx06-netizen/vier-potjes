@@ -1,4 +1,4 @@
-import {isValidDate, potsError, translateNames, storedPot, DEFAULT_SETTINGS, DEFAULT_PARTS} from './calc.js';
+import {isValidDate, potsError, MAX_POTS, translateNames, storedPot, DEFAULT_SETTINGS, DEFAULT_PARTS} from './calc.js';
 
 const APP = 'vier-potjes';
 const SETTINGS_ID = 'instellingen';
@@ -6,7 +6,7 @@ const isId = id => typeof id === 'string' && /^[A-Za-z0-9_-]{1,100}$/.test(id);
 
 // Inkomsten van vóór de aanpasbare potjes hebben geen parts: die kregen de startverdeling.
 function toParts(parts = DEFAULT_PARTS) {
-  const valid = Array.isArray(parts) && parts.length >= 1 && parts.length <= 10
+  const valid = Array.isArray(parts) && parts.length >= 1 && parts.length <= MAX_POTS
     && parts.every(p => isId(p?.id) && Number.isInteger(p.percent) && p.percent >= 1)
     && new Set(parts.map(p => p.id)).size === parts.length
     && parts.reduce((a, p) => a + p.percent, 0) === 100;

@@ -30,7 +30,7 @@ test('controle van potjes', () => {
   const bad = [[], [{...two[0], percent: 100}, {...two[1], percent: 0}], [two[0]],
     [{...two[0], percent: 70.5}, {...two[1], percent: 29.5}], [{...two[0], name: ' '}, two[1]],
     [{...two[0], name: 'x'.repeat(31)}, two[1]], [two[0], {...two[1], name: 'sparen'}],
-    Array.from({length: 11}, (_, i) => ({id: `p${i}`, name: `p${i}`, percent: i ? 9 : 10}))];
+    Array.from({length: 51}, (_, i) => ({id: `p${i}`, name: `p${i}`, percent: 2}))];
   for (const pots of bad) assert.equal(typeof potsError(pots), 'string', JSON.stringify(pots));
 });
 test('alleen een naam wijzigen verandert de verdeling niet', () => {

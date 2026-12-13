@@ -8,7 +8,7 @@ export const DEFAULT_SETTINGS = {
   oldNames: {},
 };
 export const DEFAULT_PARTS = DEFAULT_SETTINGS.pots.map(({id, percent}) => ({id, percent}));
-export const MAX_POTS = 10;
+export const MAX_POTS = 50;
 
 // Lijntekeningen (24x24) waaruit elk potje kan kiezen; 'coin' is het algemene icoon.
 export const ICONS = {
