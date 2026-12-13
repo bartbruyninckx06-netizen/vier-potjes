@@ -1,4 +1,7 @@
 {
   "version": "0.0.1",
-  "configurations": [{"name": "vier-potjes", "runtimeExecutable": "node", "runtimeArgs": ["tools/serve.mjs"], "port": 4173}]
+  "configurations": [
+    {"name": "vier-potjes", "runtimeExecutable": "node", "runtimeArgs": ["tools/serve.mjs"], "port": 4173},
+    {"name": "vier-potjes-web", "runtimeExecutable": "node", "runtimeArgs": ["tools/serve.mjs", "--web"], "port": 4174}
+  ]
 }

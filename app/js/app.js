@@ -1,9 +1,12 @@
 import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, yearOverview, isColor, textOn, ICONS, potIcon, moved, matchesSearch, dropIndex, iconGroups, sharesDiffer, replacePots,
   isValidDate, todayISO, shiftMonth, entriesIn, formatEuro, nextOrder, addColor, replaceColor, hsvToHex, hexToHsv, repeatable, cardRows, spentIn, goalInfo, calendarDays, FONTS, fontById, fontStack, fontLinks} from './calc.js';
 import {connect, toBackup, fromBackup} from './store.js';
+import {createLocal} from './local.js';
 
 const $ = id => document.getElementById(id);
-const NO_CONNECTION = 'Open deze pagina via claude.ai en log in.';
+// Op claude.ai komt window.claude mee; als gewone website bewaart de app op het toestel.
+const NO_CONNECTION = window.claude ? 'Open deze pagina via claude.ai en log in.'
+  : 'Deze browser kan niets opslaan of de opgeslagen gegevens niet lezen. Verlaat de privémodus of zet siteopslag aan.';
 const SLOW_MS = 10000;
 
 const state = {entries: [], expenses: [], openPot: null, kind: 'income', settings: DEFAULT_SETTINGS, settingsBroken: false, draft: [], busy: false, year: null, ready: false, month: todayISO().slice(0, 7), editing: null, pending: null};
@@ -1026,11 +1029,14 @@ const slow = setTimeout(() => { $('status').textContent = 'De gegevens zijn nog 
 render();
 
 try {
-  store = window.claude ? await connect(window.claude) : null;
+  const platform = window.claude ?? createLocal(localStorage);
+  // Vraagt de browser om de gegevens niet zomaar op te ruimen.
+  if (!window.claude) navigator.storage?.persist?.().catch(() => {});
+  store = await connect(platform);
   if (!store) disconnected();
   else {
     store.watch(onData, disconnected);
-    downloads = await window.claude.use('downloads');
+    downloads = await platform.use('downloads');
     $('export').hidden = !downloads;
   }
 } catch {

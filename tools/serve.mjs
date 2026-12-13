@@ -13,16 +13,20 @@ window.claude = createFakeClaude(localStorage);
 </script>
 `;
 
+// Met --web draait de app zoals op de echte website: zonder nagemaakte claude.ai.
+const web = process.argv.includes('--web');
+const port = web ? 4174 : 4173;
+
 createServer(async (req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname;
   const file = path === '/__fake-claude.js' ? fake : normalize(join(app, path === '/' ? 'index.html' : path));
   try {
     if (file !== fake && !file.startsWith(app)) throw new Error('buiten app/');
     let body = await readFile(file, 'utf8');
-    if (file.endsWith('index.html')) body = body.replace('<script type="module"', `${inject}<script type="module"`);
+    if (!web && file.endsWith('index.html')) body = body.replace('<script type="module"', `${inject}<script type="module"`);
     res.writeHead(200, {'content-type': `${types[extname(file)] ?? 'application/octet-stream'}; charset=utf-8`, 'cache-control': 'no-store'});
     res.end(body);
   } catch {
     res.writeHead(404).end('Niet gevonden');
   }
-}).listen(4173, '127.0.0.1', () => console.log('http://127.0.0.1:4173'));
+}).listen(port, '127.0.0.1', () => console.log(`http://127.0.0.1:${port}`));
