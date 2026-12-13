@@ -1,14 +1,15 @@
 :root {
-  color-scheme: light dark;
-  --bg: #f6f5f2; --card: #fff; --text: #1c1b19; --muted: #6b675f; --line: #e2dfd8;
-  --accent: #1f6f5c; --on-accent: #fff; --danger: #b3261e;
+  color-scheme: dark;
+  --bg: #050f05; --glow: rgb(46 160 40 / .55); --card: rgb(120 255 110 / .08); --edge: rgb(170 255 160 / .18);
+  --sheet: rgb(12 36 12 / .72); --text: #f2fff0; --muted: #a3c49c; --line: rgb(170 255 160 / .18);
+  --accent: #5cff4a; --accent-fill: rgb(92 255 74 / .86); --on-accent: #04210a; --icon: #5cff4a; --danger: #ff8a80;
 }
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #161614; --card: #22211e; --text: #f1efe9; --muted: #a8a399; --line: #38362f;
-    --accent: #6fd0b5; --on-accent: #0d231d; --danger: #ff8a80; }
+:root[data-look="light"] {
+  color-scheme: light;
+  --bg: #f2f8f0; --glow: rgb(92 255 74 / .4); --card: rgb(255 255 255 / .6); --edge: rgb(20 90 30 / .16);
+  --sheet: rgb(248 253 246 / .8); --text: #10240f; --muted: #4f6b4b; --line: rgb(20 90 30 / .16);
+  --accent: #157a26; --accent-fill: rgb(92 255 74 / .86); --on-accent: #04210a; --icon: #157a26; --danger: #b3261e;
 }
-:root[data-theme="light"] { color-scheme: light; --bg: #f6f5f2; --card: #fff; --text: #1c1b19; --muted: #6b675f; --line: #e2dfd8; --accent: #1f6f5c; --on-accent: #fff; --danger: #b3261e; }
-:root[data-theme="dark"] { color-scheme: dark; --bg: #161614; --card: #22211e; --text: #f1efe9; --muted: #a8a399; --line: #38362f; --accent: #6fd0b5; --on-accent: #0d231d; --danger: #ff8a80; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 system-ui, sans-serif; }
@@ -35,16 +36,13 @@ ul { list-style: none; padding: 0; margin: 0 0 .75rem; }
 .pots small { color: var(--muted); margin-left: .4rem; }
 .pots strong, .entries strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .6rem; }
-.cards li { border-radius: .9rem; padding: .85rem; min-height: 7rem; overflow-wrap: anywhere; }
-.cards svg { display: block; width: 1.5rem; height: 1.5rem; margin-bottom: .5rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cards li { border-radius: 1.1rem; padding: .85rem; min-height: 7rem; overflow-wrap: anywhere; background: var(--card); border: 1px solid var(--edge); backdrop-filter: blur(12px); }
+.cards li:first-child { background: var(--accent-fill); color: var(--on-accent); }
+.cards li:first-child svg, .cards li:first-child small { color: var(--on-accent); }
+.cards svg { display: block; width: 1.5rem; height: 1.5rem; margin-bottom: .5rem; color: var(--icon); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .cards span { display: block; font-size: .85rem; }
-.cards small { margin-left: .3rem; }
+.cards small { margin-left: .3rem; color: var(--muted); }
 .cards strong { display: block; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
-.c0 { background: #eeedfe; color: #3c3489; } .c1 { background: #e1f5ee; color: #085041; }
-.c2 { background: #e6f1fb; color: #0c447c; } .c3 { background: #faece7; color: #712b13; }
-.c4 { background: #faeeda; color: #633806; } .c5 { background: #fbeaf0; color: #72243e; }
-.c6 { background: #eaf3de; color: #27500a; } .c7 { background: #fcebeb; color: #791f1f; }
-.c8 { background: #f1efe8; color: #444441; } .c9 { background: #dff4f7; color: #0b4a55; }
 .entries li { margin-bottom: .4rem; }
 .entries button { text-align: left; }
 .entries span:nth-child(2) { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -78,3 +76,28 @@ dialog #pot-fields button { width: 44px; flex: none; margin: 0; padding: 0; }
 dialog button.back { width: auto; margin: 0 0 .75rem; }
 dialog button.close { width: 44px; margin: 0 0 .75rem; padding: 0; }
 dialog .month button { width: 44px; flex: none; margin: 0; padding: 0; }
+
+/* Glasstijl */
+body { background: radial-gradient(ellipse 120% 45% at 50% 0%, var(--glow), transparent) no-repeat, var(--bg); min-height: 100vh; }
+button, input, select { border-color: var(--edge); }
+button { border-radius: 999px; backdrop-filter: blur(10px); }
+input, select { border-radius: 1rem; }
+.month button:not(#month) { width: 44px; min-width: 44px; padding: 0; }
+.primary { background: var(--accent-fill); border-color: transparent; color: var(--on-accent); }
+.hero { margin: 1rem 0 .6rem; padding: 1.1rem; border-radius: 1.4rem; background: var(--card); border: 1px solid var(--edge); backdrop-filter: blur(12px); }
+.hero p { margin: 0; color: var(--muted); font-size: .85rem; }
+.hero strong { display: block; font-size: 2rem; margin: .1rem 0 .9rem; font-variant-numeric: tabular-nums; }
+.entries button { border-radius: 1.1rem; }
+.entries button::before { content: "€"; flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--card); color: var(--icon); display: grid; place-items: center; }
+.entries strong { color: var(--accent); }
+.pots li:first-child { border-radius: 1.1rem 1.1rem 0 0; }
+.pots li:last-child { border-radius: 0 0 1.1rem 1.1rem; }
+dialog { background: var(--sheet); backdrop-filter: blur(22px); border-radius: 1.4rem; border-color: var(--edge); }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+select option { background: var(--bg); color: var(--text); }
+/* Inkomst: omschrijving boven, datum eronder, zodat de naam de ruimte krijgt. */
+.entries button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: .75rem; row-gap: 0; }
+.entries button::before { grid-column: 1; grid-row: 1 / span 2; }
+.entries button span:nth-child(2) { grid-column: 2; grid-row: 1; }
+.entries button span:first-child { grid-column: 2; grid-row: 2; font-size: .8rem; color: var(--muted); }
+.entries button strong { grid-column: 3; grid-row: 1 / span 2; }

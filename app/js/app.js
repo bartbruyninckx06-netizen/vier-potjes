@@ -1,4 +1,4 @@
-import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, yearOverview, potColors, sharesDiffer, replacePots,
+import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, yearOverview, sharesDiffer, replacePots,
   isValidDate, todayISO, shiftMonth, entriesIn, formatEuro} from './calc.js';
 import {connect, toBackup, fromBackup} from './store.js';
 
@@ -63,13 +63,11 @@ function icon(path) {
 function renderCards(entries) {
   const known = state.ready || entries.length > 0;
   const rows = potRows(entries, state.settings);
-  const colors = potColors(rows.map(r => r.id));
   $('income').textContent = known ? formatEuro(totals(entries).income) : '—';
-  $('pots').replaceChildren(...rows.map((pot, i) => {
+  $('pots').replaceChildren(...rows.map(pot => {
     const name = element('span', pot.name);
     if (pot.percent !== null) name.append(element('small', `${pot.percent}%`));
     const card = element('li');
-    card.className = `c${colors[i]}`;
     card.append(icon(ICONS[pot.id] ?? ICONS.other), name, element('strong', known ? formatEuro(pot.cents) : '—'));
     return card;
   }));
@@ -207,13 +205,13 @@ $('settings-close').addEventListener('click', () => $('settings-dialog').close()
 
 // Alleen een voorkeur voor dit toestel; zonder opslag blijft het bij "Automatisch".
 const THEME_KEY = 'vier-potjes-weergave';
-const hostTheme = document.documentElement.dataset.theme;
+// Een eigen attribuut, zodat de weergave van claude.ai de gekozen stijl niet overschrijft.
 function applyTheme(theme) {
-  const value = theme || hostTheme;
-  if (value) document.documentElement.dataset.theme = value;
-  else delete document.documentElement.dataset.theme;
+  if (theme === 'light') document.documentElement.dataset.look = 'light';
+  else delete document.documentElement.dataset.look;
 }
-try { $('theme').value = localStorage.getItem(THEME_KEY) ?? ''; } catch {}
+// Een eerder bewaarde keuze "donker" valt samen met de standaard.
+try { $('theme').value = localStorage.getItem(THEME_KEY) === 'light' ? 'light' : ''; } catch {}
 applyTheme($('theme').value);
 $('theme').addEventListener('change', () => {
   applyTheme($('theme').value);

@@ -20,12 +20,15 @@
   <p id="save-failure" role="alert"></p>
   <p id="busy" role="status" hidden>Potjes worden bewaard…</p>
 
-  <p class="income"><span>Inkomen</span> <strong id="income"></strong></p>
+  <section class="hero">
+    <p>Inkomen deze maand</p>
+    <strong id="income"></strong>
+    <button id="add" type="button" class="primary" disabled>+ Inkomst toevoegen</button>
+  </section>
   <ul id="pots" class="cards"></ul>
   <h2>Inkomsten</h2>
   <p id="empty" hidden>Nog geen inkomsten deze maand.</p>
   <ul id="entries" class="entries"></ul>
-  <button id="add" type="button" class="primary" disabled>+ Inkomst toevoegen</button>
 </main>
 
 <dialog id="form-dialog">
@@ -73,9 +76,8 @@
   <h3>Weergave</h3>
   <label>Kleuren
     <select id="theme">
-      <option value="">Automatisch</option>
+      <option value="">Donkergroen</option>
       <option value="light">Licht</option>
-      <option value="dark">Donker</option>
     </select>
   </label>
 </dialog>
