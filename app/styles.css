@@ -168,3 +168,10 @@ dialog #suggestion-refresh[hidden] { display: none; }
 dialog #suggestion-buttons button { width: 100%; margin: 0; padding: 0 .5rem; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 dialog #suggestion-buttons button:nth-child(3) { grid-column: 1 / -1; }
 .suggestion-head { min-height: 44px; }
+/* Heel smalle schermen: de naam krijgt de eerste regel, percentage en kruisje staan eronder. */
+@media (max-width: 359px) {
+  #pot-fields li { margin-bottom: .9rem; row-gap: .35rem; }
+  #pot-fields input:not(.percent) { flex: 1 1 calc(100% - 66px - .5rem); }
+  #pot-fields input.percent { margin-left: calc(66px + .5rem); }
+  dialog #pot-fields li > button:last-of-type { margin-left: auto; }
+}
