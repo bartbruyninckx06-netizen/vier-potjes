@@ -1,11 +1,12 @@
-import {POTS, parseAmount, totals, isValidDate, todayISO, shiftMonth, entriesIn, formatEuro} from './calc.js';
+import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, sharesDiffer, replacePots,
+  isValidDate, todayISO, shiftMonth, entriesIn, formatEuro} from './calc.js';
 import {connect, toBackup, fromBackup} from './store.js';
 
 const $ = id => document.getElementById(id);
 const NO_CONNECTION = 'Open deze pagina via claude.ai en log in.';
 const SLOW_MS = 10000;
 
-const state = {entries: [], ready: false, month: todayISO().slice(0, 7), editing: null, pending: null};
+const state = {entries: [], settings: DEFAULT_SETTINGS, settingsBroken: false, draft: [], ready: false, month: todayISO().slice(0, 7), editing: null, pending: null};
 let store = null;
 let downloads = null;
 
@@ -25,14 +26,18 @@ function renderTotals(entries, incomeNode, potsNode) {
   const sum = totals(entries);
   const amount = cents => known ? formatEuro(cents) : '—';
   incomeNode.textContent = amount(sum.income);
-  potsNode.replaceChildren(...POTS.map(pot => {
+  potsNode.replaceChildren(...potRows(entries, state.settings).map(pot => {
     const name = element('span', pot.name);
-    name.append(element('small', `${pot.percent}%`));
+    if (pot.percent !== null) name.append(element('small', `${pot.percent}%`));
     const item = element('li');
-    item.append(name, element('strong', amount(sum.pots[pot.id])));
+    item.append(name, element('strong', amount(pot.cents)));
     return item;
   }));
 }
+
+// Met onleesbare instellingen zou een nieuwe inkomst de verkeerde verdeling krijgen.
+const editable = () => state.ready && !state.settingsBroken;
+const currentParts = () => state.settings.pots.map(({id, percent}) => ({id, percent}));
 
 function render() {
   $('month').textContent = monthName.format(asDate(`${state.month}-01`));
@@ -45,7 +50,7 @@ function render() {
   $('entries').replaceChildren(...inMonth.map(entry => {
     const button = element('button');
     button.type = 'button';
-    button.disabled = !state.ready;
+    button.disabled = !editable();
     button.append(element('span', dayName.format(asDate(entry.date))),
       element('span', entry.description), element('strong', formatEuro(entry.cents)));
     button.addEventListener('click', () => openForm(entry));
@@ -54,8 +59,8 @@ function render() {
     return item;
   }));
   $('empty').hidden = !state.ready || inMonth.length > 0;
-  $('add').disabled = $('import').disabled = !state.ready;
-  $('export').disabled = !state.ready;
+  $('add').disabled = $('edit-pots').disabled = $('export').disabled = !editable();
+  $('import').disabled = !state.ready;
 }
 
 // Elk geopend formulier krijgt een nummer, zodat een trage bewaaractie weet of haar formulier er nog is.
@@ -106,7 +111,8 @@ $('form').addEventListener('submit', async event => {
     $('form-error').textContent = 'Kies een geldige datum.';
     return;
   }
-  const entry = {id: state.editing?.id ?? crypto.randomUUID(), cents, date, description: $('description').value.trim()};
+  const entry = {id: state.editing?.id ?? crypto.randomUUID(), cents, date, description: $('description').value.trim(),
+    parts: state.editing?.parts ?? currentParts()};
   // Een tweede tik tijdens het bewaren mag geen tweede inkomst maken.
   state.editing = entry;
   if (await write(() => store.put(entry), 'Bewaren is niet gelukt.')) {
@@ -128,7 +134,7 @@ $('next').addEventListener('click', () => { state.month = shiftMonth(state.month
 
 $('export').addEventListener('click', async () => {
   try {
-    await downloads.save({filename: `vier-potjes-${todayISO()}.json`, data: toBackup(state.entries)});
+    await downloads.save({filename: `vier-potjes-${todayISO()}.json`, data: toBackup(state.entries, state.settings)});
   } catch {
     // Geweigerd door de gebruiker: niets melden.
   }
@@ -142,32 +148,143 @@ $('file').addEventListener('change', async () => {
   state.pending = fromBackup(await file.text().catch(() => ''));
   $('backup-message').textContent = state.pending ? '' : 'Dit bestand is geen geldige reservekopie.';
   if (!state.pending) return;
-  $('import-question').textContent = `${state.pending.length} inkomsten terugzetten? Bestaande inkomsten blijven staan.`;
+  const {entries, settings} = state.pending;
+  $('import-question').textContent = `${entries.length} inkomsten terugzetten? Bestaande inkomsten blijven staan.`
+    + (settings ? ' De potjes uit het bestand vervangen je huidige potjes.' : '');
   $('import-dialog').showModal();
 });
 $('import-no').addEventListener('click', () => $('import-dialog').close());
 $('import-yes').addEventListener('click', async () => {
   $('import-dialog').close();
+  const {entries, settings} = state.pending;
   let done = 0;
   try {
     $('backup-message').textContent = 'Bezig met terugzetten…';
-    for (const entry of state.pending) {
+    for (const entry of entries) {
       await store.put(entry);
       done += 1;
     }
+    if (settings) await store.putSettings(replacePots(state.settings, settings.pots, settings.oldNames));
     $('backup-message').textContent = `${done} inkomsten teruggezet.`;
   } catch {
-    $('backup-message').textContent = `Terugzetten is niet gelukt na ${done} van ${state.pending.length} inkomsten. Probeer het opnieuw.`;
+    $('backup-message').textContent = `Terugzetten is niet gelukt na ${done} van ${entries.length} inkomsten. Probeer het opnieuw.`;
   }
 });
 
-function onData({entries, ready, skipped}) {
+// Potjes aanpassen
+let potsNumber = 0;
+const draftPots = () => state.draft.map(p => ({id: p.id, name: p.name,
+  percent: /^\s*\d{1,3}\s*$/.test(p.percent) ? Number(p.percent) : NaN}));
+
+function potsStep(step) {
+  $('pots-form').hidden = step !== 'edit';
+  $('scope').hidden = step !== 'scope';
+  $('scope-confirm').hidden = step !== 'confirm';
+  $('pots-message').textContent = '';
+}
+
+function showSum() {
+  const sum = draftPots().reduce((a, p) => a + (p.percent || 0), 0);
+  $('pot-total').textContent = `Samen: ${sum}%`;
+  $('pot-add').disabled = state.draft.length >= MAX_POTS;
+}
+
+function field(pot, key, label) {
+  const input = element('input');
+  input.value = pot[key];
+  input.setAttribute('aria-label', label);
+  input.autocomplete = 'off';
+  input.addEventListener('input', () => { pot[key] = input.value; showSum(); });
+  return input;
+}
+
+function renderFields() {
+  $('pot-fields').replaceChildren(...state.draft.map((pot, index) => {
+    const name = field(pot, 'name', 'Naam van het potje');
+    name.maxLength = 30;
+    const percent = field(pot, 'percent', 'Percentage');
+    percent.className = 'percent';
+    percent.inputMode = 'numeric';
+    const remove = element('button', '✕');
+    remove.type = 'button';
+    remove.setAttribute('aria-label', `Potje ${pot.name} verwijderen`);
+    remove.addEventListener('click', () => { state.draft.splice(index, 1); renderFields(); });
+    const item = element('li');
+    item.append(name, percent, element('span', '%'), remove);
+    return item;
+  }));
+  showSum();
+}
+
+async function applyPots(rewriteAll) {
+  const number = potsNumber;
+  const pots = draftPots();
+  if (potsError(pots)) return;
+  const settings = replacePots(state.settings, pots);
+  const parts = pots.map(({id, percent}) => ({id, percent}));
+  const entries = rewriteAll ? state.entries : [];
+  const stillOpen = () => number === potsNumber && $('pots-dialog').open;
+  const buttons = ['pots-save', 'scope-new', 'scope-all', 'scope-yes', 'scope-no'].map($);
+  buttons.forEach(b => { b.disabled = true; });
+  $('pots-message').textContent = '';
+  let done = 0;
+  try {
+    // Eerst de inkomsten, dan pas de potjes: mislukt het, dan komt bij opnieuw proberen dezelfde vraag terug.
+    for (const entry of entries) {
+      await store.put({...entry, parts});
+      done += 1;
+    }
+    await store.putSettings(settings);
+    if (stillOpen()) $('pots-dialog').close();
+  } catch {
+    const message = rewriteAll
+      ? `Bewaren is niet gelukt: ${done} van ${entries.length} inkomsten zijn al opnieuw verdeeld. Probeer het opnieuw.`
+      : 'Bewaren van de potjes is niet gelukt.';
+    $(stillOpen() ? 'pots-message' : 'save-failure').textContent = message;
+  } finally {
+    if (number === potsNumber) buttons.forEach(b => { b.disabled = false; });
+  }
+}
+
+$('edit-pots').addEventListener('click', () => {
+  potsNumber += 1;
+  state.draft = state.settings.pots.map(p => ({...p, percent: String(p.percent)}));
+  $('save-failure').textContent = '';
+  ['pots-save', 'scope-new', 'scope-all', 'scope-yes', 'scope-no'].forEach(id => { $(id).disabled = false; });
+  potsStep('edit');
+  renderFields();
+  $('pots-dialog').showModal();
+});
+$('pot-add').addEventListener('click', () => {
+  state.draft.push({id: crypto.randomUUID(), name: '', percent: ''});
+  renderFields();
+  $('pot-fields').lastElementChild.querySelector('input').focus();
+});
+$('pots-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const pots = draftPots();
+  const error = potsError(pots);
+  if (error) $('pots-message').textContent = error;
+  else if (sharesDiffer(state.settings.pots, pots) && state.entries.length > 0) potsStep('scope');
+  else applyPots(false);
+});
+$('scope-new').addEventListener('click', () => applyPots(false));
+$('scope-all').addEventListener('click', () => potsStep('confirm'));
+$('scope-yes').addEventListener('click', () => applyPots(true));
+$('scope-no').addEventListener('click', () => potsStep('scope'));
+$('pots-cancel').addEventListener('click', () => $('pots-dialog').close());
+
+function onData({entries, settings, settingsBroken, ready, skipped}) {
   state.entries = entries;
+  state.settings = settings;
+  state.settingsBroken = settingsBroken;
   // Eenmaal betrouwbaar geladen blijft bewerken mogelijk, ook als een latere snapshot uit de cache komt.
   state.ready ||= ready;
   if (state.ready) {
     clearTimeout(slow);
-    $('status').textContent = skipped > 0 ? `${skipped} inkomst(en) kunnen niet gelezen worden en tellen niet mee.` : '';
+    $('status').textContent = settingsBroken
+      ? 'Je potjes kunnen niet gelezen worden. Zet een reservekopie terug.'
+      : skipped > 0 ? `${skipped} inkomst(en) kunnen niet gelezen worden en tellen niet mee.` : '';
   }
   render();
 }

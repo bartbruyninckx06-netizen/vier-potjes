@@ -1,6 +1,6 @@
 # Vier Potjes
 
-Verdeelt inkomsten over Essentials 50%, Growth 25%, Stability 15% en Fun money 10%.
+Verdeelt inkomsten over potjes die je zelf instelt ("Potjes aanpassen"). Startverdeling: Essentials 50%, Growth 25%, Stability 15% en Fun money 10%.
 
 De app draait als privé-artifact op claude.ai. De gegevens staan in het privédeel van de artifact-database.
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vier Potjes</title>
-<meta name="claude:search" content="Vier Potjes verdeelt elke inkomst over vier potjes: Essentials, Growth, Stability en Fun money. Je voert een bedrag in en ziet per maand en per jaar hoeveel er naar elk potje gaat. Een eenvoudige budgetapp in het Nederlands.">
+<meta name="claude:search" content="Vier Potjes verdeelt elke inkomst over potjes die je zelf instelt, om te beginnen Essentials, Growth, Stability en Fun money. Je voert een bedrag in en ziet per maand en per jaar hoeveel er naar elk potje gaat. Een eenvoudige budgetapp in het Nederlands.">
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -20,6 +20,7 @@
 
   <p class="income"><span>Inkomen</span> <strong id="income"></strong></p>
   <ul id="pots" class="pots"></ul>
+  <button id="edit-pots" type="button" disabled>Potjes aanpassen</button>
 
   <h2>Inkomsten</h2>
   <p id="empty" hidden>Nog geen inkomsten deze maand.</p>
@@ -62,6 +63,28 @@
   <p id="import-question"></p>
   <button type="button" id="import-yes" class="primary">Terugzetten</button>
   <button type="button" id="import-no">Annuleren</button>
+</dialog>
+
+<dialog id="pots-dialog">
+  <h2>Potjes aanpassen</h2>
+  <form id="pots-form" novalidate>
+    <ul id="pot-fields"></ul>
+    <button type="button" id="pot-add">+ Potje toevoegen</button>
+    <p id="pot-total"></p>
+    <button type="submit" id="pots-save" class="primary">Bewaren</button>
+  </form>
+  <div id="scope" hidden>
+    <p>Waarvoor geldt de nieuwe verdeling?</p>
+    <button type="button" id="scope-new" class="primary">Alleen nieuwe inkomsten</button>
+    <button type="button" id="scope-all">Alle inkomsten</button>
+  </div>
+  <div id="scope-confirm" hidden>
+    <p>Alle vroegere inkomsten worden opnieuw verdeeld. De oude verdeling is daarna weg.</p>
+    <button type="button" id="scope-yes" class="danger">Ja, alles opnieuw verdelen</button>
+    <button type="button" id="scope-no">Terug</button>
+  </div>
+  <p id="pots-message" role="alert"></p>
+  <button type="button" id="pots-cancel">Annuleren</button>
 </dialog>
 
 <script type="module" src="./js/app.js"></script>

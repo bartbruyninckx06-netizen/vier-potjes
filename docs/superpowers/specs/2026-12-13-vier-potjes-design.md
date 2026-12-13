@@ -88,7 +88,7 @@ Kleuren, indeling van het invoerformulier en de mappenstructuur.
 
 ## Uitbreiding: potjes zelf aanpassen
 
-Status: wacht op goedkeuring. Vervangt "Percentages aanpassen" onder "Niet (nu)" en de vaste tabel bovenaan; die tabel wordt de startverdeling.
+Status: goedgekeurd op 13 december 2026. Vervangt "Percentages aanpassen" onder "Niet (nu)" en de vaste tabel bovenaan; die tabel wordt de startverdeling.
 
 **Doel.** Potjes toevoegen, verwijderen, hernoemen en percentages wijzigen.
 

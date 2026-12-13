@@ -1,9 +1,14 @@
-export const POTS = [
-  {id: 'essentials', name: 'Essentials', percent: 50},
-  {id: 'growth', name: 'Growth', percent: 25},
-  {id: 'stability', name: 'Stability', percent: 15},
-  {id: 'fun', name: 'Fun money', percent: 10},
-];
+export const DEFAULT_SETTINGS = {
+  pots: [
+    {id: 'essentials', name: 'Essentials', percent: 50},
+    {id: 'growth', name: 'Growth', percent: 25},
+    {id: 'stability', name: 'Stability', percent: 15},
+    {id: 'fun', name: 'Fun money', percent: 10},
+  ],
+  oldNames: {},
+};
+export const DEFAULT_PARTS = DEFAULT_SETTINGS.pots.map(({id, percent}) => ({id, percent}));
+export const MAX_POTS = 10;
 
 // Centen rechtstreeks uit de tekst, zodat er geen kommagetallen aan te pas komen.
 export function parseAmount(text) {
@@ -13,20 +18,57 @@ export function parseAmount(text) {
   return cents > 0 ? cents : null;
 }
 
-export function split(cents) {
-  const pots = Object.fromEntries(POTS.map(p => [p.id, Math.floor((cents * p.percent) / 100)]));
-  pots.essentials += cents - Object.values(pots).reduce((a, b) => a + b, 0);
+// Restcenten gaan naar het eerste potje.
+export function split(cents, parts = DEFAULT_PARTS) {
+  const pots = Object.fromEntries(parts.map(p => [p.id, Math.floor((cents * p.percent) / 100)]));
+  pots[parts[0].id] += cents - Object.values(pots).reduce((a, b) => a + b, 0);
   return pots;
 }
 
 export function totals(entries) {
-  const pots = Object.fromEntries(POTS.map(p => [p.id, 0]));
+  const pots = {};
   let income = 0;
   for (const entry of entries) {
     income += entry.cents;
-    for (const [id, part] of Object.entries(split(entry.cents))) pots[id] += part;
+    for (const [id, part] of Object.entries(split(entry.cents, entry.parts))) pots[id] = (pots[id] ?? 0) + part;
   }
   return {income, pots};
+}
+
+// Alle huidige potjes, gevolgd door verwijderde potjes waar in deze periode geld in zit.
+// Het percentage is null als de inkomsten van de periode het niet eens zijn.
+export function potRows(entries, settings) {
+  const {pots} = totals(entries);
+  const current = new Map(settings.pots.map(p => [p.id, p]));
+  const ids = [...current.keys(), ...Object.keys(pots).filter(id => !current.has(id) && pots[id] > 0)];
+  return ids.map(id => {
+    const shares = new Set(entries.map(e => (e.parts ?? DEFAULT_PARTS).find(p => p.id === id)?.percent ?? 0));
+    const percent = shares.size === 0 ? current.get(id).percent : shares.size === 1 ? [...shares][0] : null;
+    return {id, name: current.get(id)?.name ?? settings.oldNames[id] ?? 'Verwijderd potje', percent, cents: pots[id] ?? 0};
+  });
+}
+
+export function potsError(pots) {
+  if (pots.length < 1) return 'Voeg minstens één potje toe.';
+  if (pots.length > MAX_POTS) return `Je kunt hoogstens ${MAX_POTS} potjes hebben.`;
+  const names = pots.map(p => p.name.trim().toLowerCase());
+  if (names.some(n => n === '' || n.length > 30)) return 'Geef elk potje een naam van hoogstens 30 tekens.';
+  if (new Set(names).size !== names.length) return 'Elk potje moet een andere naam hebben.';
+  if (pots.some(p => !Number.isInteger(p.percent) || p.percent < 1)) return 'Gebruik hele percentages van minstens 1.';
+  const sum = pots.reduce((a, p) => a + p.percent, 0);
+  return sum === 100 ? null : `Samen moet het 100% zijn, nu is het ${sum}%.`;
+}
+
+export function sharesDiffer(a, b) {
+  const key = pots => pots.map(p => `${p.id}:${p.percent}`).sort().join();
+  return key(a) !== key(b);
+}
+
+// Nieuwe potjes instellen; namen van verdwenen potjes blijven bekend voor de geschiedenis.
+export function replacePots(settings, pots, oldNames = {}) {
+  const names = {...oldNames, ...settings.oldNames, ...Object.fromEntries(settings.pots.map(p => [p.id, p.name]))};
+  for (const pot of pots) delete names[pot.id];
+  return {pots: pots.map(({id, name, percent}) => ({id, name: name.trim(), percent})), oldNames: names};
 }
 
 export function isValidDate(s) {
