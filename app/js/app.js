@@ -1,4 +1,4 @@
-import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, yearOverview, sharesDiffer, replacePots,
+import {DEFAULT_SETTINGS, MAX_POTS, parseAmount, totals, potRows, potsError, suggestions, yearOverview, potColors, sharesDiffer, replacePots,
   isValidDate, todayISO, shiftMonth, entriesIn, formatEuro} from './calc.js';
 import {connect, toBackup, fromBackup} from './store.js';
 
@@ -41,10 +41,44 @@ function renderTotals(entries, incomeNode, potsNode) {
 const editable = () => state.ready && !state.settingsBroken && !state.busy;
 const currentParts = () => state.settings.pots.map(({id, percent}) => ({id, percent}));
 
+// Lijntekeningen voor de bekende potjes; elk ander potje krijgt een spaarpot-munt.
+const ICONS = {
+  essentials: 'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6',
+  growth: 'M12 21v-9M12 12C12 8 9 6 4 6c0 4 3 6 8 6M12 14c0-4 3-6 8-6 0 4-3 6-8 6',
+  stability: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  fun: 'M12 21a9 9 0 100-18 9 9 0 000 18M8 14c1 1.5 2.4 2 4 2s3-.5 4-2M9 9.5v.5M15 9.5v.5',
+  other: 'M12 21a9 9 0 100-18 9 9 0 000 18M15 9.5c-.7-1-1.7-1.5-3-1.5-2 0-3 1.8-3 4s1 4 3 4c1.3 0 2.3-.5 3-1.5M7.5 11h5M7.5 13.5h5',
+};
+
+function icon(path) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const line = document.createElementNS(svg.namespaceURI, 'path');
+  line.setAttribute('d', path);
+  svg.append(line);
+  return svg;
+}
+
+function renderCards(entries) {
+  const known = state.ready || entries.length > 0;
+  const rows = potRows(entries, state.settings);
+  const colors = potColors(rows.map(r => r.id));
+  $('income').textContent = known ? formatEuro(totals(entries).income) : '—';
+  $('pots').replaceChildren(...rows.map((pot, i) => {
+    const name = element('span', pot.name);
+    if (pot.percent !== null) name.append(element('small', `${pot.percent}%`));
+    const card = element('li');
+    card.className = `c${colors[i]}`;
+    card.append(icon(ICONS[pot.id] ?? ICONS.other), name, element('strong', known ? formatEuro(pot.cents) : '—'));
+    return card;
+  }));
+}
+
 function render() {
   $('month').textContent = monthName.format(asDate(`${state.month}-01`));
   const inMonth = entriesIn(state.entries, state.month);
-  renderTotals(inMonth, $('income'), $('pots'));
+  renderCards(inMonth);
   renderYear();
 
   $('entries').replaceChildren(...inMonth.map(entry => {

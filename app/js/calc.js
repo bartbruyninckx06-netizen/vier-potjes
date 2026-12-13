@@ -71,6 +71,13 @@ export function suggestions(pots) {
   return SUGGESTIONS.filter(name => !used.has(name.toLowerCase()));
 }
 
+// Kleurnummer per potje: 0-3 horen bij de vier standaardpotjes, 4-9 bij de rest.
+export function potColors(ids) {
+  const fixed = DEFAULT_SETTINGS.pots.map(p => p.id);
+  let next = 0;
+  return ids.map(id => fixed.includes(id) ? fixed.indexOf(id) : 4 + (next++ % 6));
+}
+
 export function yearOverview(entries, year) {
   return Array.from({length: 12}, (_, i) => {
     const month = `${year}-${pad(i + 1)}`;

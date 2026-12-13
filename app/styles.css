@@ -34,6 +34,17 @@ ul { list-style: none; padding: 0; margin: 0 0 .75rem; }
 .pots li:last-child { border-radius: 0 0 .6rem .6rem; }
 .pots small { color: var(--muted); margin-left: .4rem; }
 .pots strong, .entries strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .6rem; }
+.cards li { border-radius: .9rem; padding: .85rem; min-height: 7rem; overflow-wrap: anywhere; }
+.cards svg { display: block; width: 1.5rem; height: 1.5rem; margin-bottom: .5rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cards span { display: block; font-size: .85rem; }
+.cards small { margin-left: .3rem; }
+.cards strong { display: block; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.c0 { background: #eeedfe; color: #3c3489; } .c1 { background: #e1f5ee; color: #085041; }
+.c2 { background: #e6f1fb; color: #0c447c; } .c3 { background: #faece7; color: #712b13; }
+.c4 { background: #faeeda; color: #633806; } .c5 { background: #fbeaf0; color: #72243e; }
+.c6 { background: #eaf3de; color: #27500a; } .c7 { background: #fcebeb; color: #791f1f; }
+.c8 { background: #f1efe8; color: #444441; } .c9 { background: #dff4f7; color: #0b4a55; }
 .entries li { margin-bottom: .4rem; }
 .entries button { text-align: left; }
 .entries span:nth-child(2) { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
