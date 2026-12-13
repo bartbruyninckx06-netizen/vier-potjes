@@ -94,13 +94,15 @@
 </dialog>
 
 <dialog id="pots-dialog">
-  <button id="pots-back" class="back" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg> Terug</button>
+  <div class="dialog-bar">
+    <button id="pots-back" class="back" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg> Terug</button>
+    <button type="button" id="pot-add" aria-label="Potje toevoegen" title="Potje toevoegen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
   <h2>Potjes aanpassen</h2>
   <form id="pots-form" novalidate>
     <input id="pot-search" type="search" placeholder="Zoek een potje" aria-label="Zoek een potje" autocomplete="off" hidden>
     <p id="pot-none" hidden>Geen potje met die naam.</p>
     <ul id="pot-fields"></ul>
-    <button type="button" id="pot-add">+ Potje toevoegen</button>
     <div id="suggestions">
       <p>Suggesties</p>
       <div id="suggestion-buttons"></div>

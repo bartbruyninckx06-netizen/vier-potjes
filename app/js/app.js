@@ -285,6 +285,7 @@ const draftPots = () => state.draft.map(p => ({id: p.id, name: p.name, icon: p.i
   percent: /^\s*\d{1,3}\s*$/.test(p.percent) ? Number(p.percent) : NaN}));
 
 function potsStep(step) {
+  $('pot-add').hidden = step !== 'edit';
   $('pots-form').hidden = step !== 'edit';
   $('scope').hidden = step !== 'scope';
   $('scope-confirm').hidden = step !== 'confirm';

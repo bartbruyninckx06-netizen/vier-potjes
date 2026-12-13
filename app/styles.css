@@ -148,3 +148,8 @@ dialog #pot-fields button.handle { width: 28px; min-width: 28px; border: 0; back
 #pot-fields li { gap: .25rem; }
 #pot-fields input { padding: 0 .5rem; }
 dialog #pot-fields button.handle { width: 22px; min-width: 22px; }
+/* Potjes aanpassen: terug links, plusje rechts. */
+.dialog-bar { display: flex; justify-content: space-between; align-items: center; }
+dialog .dialog-bar button { width: auto; margin: 0 0 .75rem; padding: 0 1rem; }
+dialog .dialog-bar #pot-add { width: 44px; min-width: 44px; padding: 0; }
+dialog .dialog-bar #pot-add[hidden] { display: none; }
