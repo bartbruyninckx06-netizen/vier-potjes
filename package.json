@@ -1,0 +1,9 @@
+{
+  "name": "vier-potjes",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "start": "node tools/serve.mjs"
+  }
+}
