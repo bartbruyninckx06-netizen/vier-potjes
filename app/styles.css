@@ -287,3 +287,11 @@ progress::-moz-progress-bar { background: var(--accent); }
 #chart-bars b { display: block; margin-top: .2rem; font-size: .7rem; font-weight: 400; text-align: center; color: var(--muted); }
 .months small { display: block; }
 .months li, .months button { height: 100%; }
+/* Grote bedragen worden kleiner tot ze op één regel in hun vak passen. Een cijfer is ongeveer 0,6 letterhoogte breed. */
+.hero, .cards li, .income, .pots li, .entries button, .months li { container-type: inline-size; }
+.hero strong, .cards strong, .income strong, .pots strong, .entries strong, .months small { white-space: nowrap; }
+.hero strong { font-size: min(2rem, calc(100cqi / (var(--len, 1) * .6))); }
+.cards strong { font-size: min(1.15rem, calc((100cqi - 1.7rem) / (var(--len, 1) * .6))); }
+.income strong { font-size: min(1.5rem, calc((100cqi - 7rem) / (var(--len, 1) * .6))); }
+.pots strong, .entries strong { font-size: min(1rem, calc(55cqi / (var(--len, 1) * .6))); }
+.months small { font-size: min(.83rem, calc((100cqi - .6rem) / (var(--len, 1) * .6))); }

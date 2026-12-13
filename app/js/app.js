@@ -90,6 +90,13 @@ function goalText(pot, goal) {
 
 const currentRows = () => cardRows(state.entries, state.expenses, state.settings, state.month);
 
+// Geeft elk bedrag zijn lengte mee, zodat de stijl het kleiner kan maken tot het in zijn vak past.
+function fitAmounts() {
+  for (const node of document.querySelectorAll('.hero strong, .cards strong, .income strong, .pots strong, .entries strong, .months small')) {
+    node.style.setProperty('--len', node.textContent.length);
+  }
+}
+
 // Het venster van één potje: saldo, en de uitgaven van de getoonde maand.
 function renderPot() {
   const pot = currentRows().find(r => r.id === state.openPot);
@@ -125,6 +132,7 @@ function renderPot() {
     item.append(button);
     return item;
   }));
+  fitAmounts();
 }
 
 function openPot(id) {
@@ -160,6 +168,7 @@ function render() {
   $('add').disabled = $('edit-pots').disabled = $('export').disabled = !editable();
   $('import').disabled = !state.ready || state.busy;
   $('busy').hidden = !state.busy;
+  fitAmounts();
 }
 
 // Elk geopend formulier krijgt een nummer, zodat een trage bewaaractie weet of haar formulier er nog is.
@@ -210,6 +219,7 @@ function renderYear() {
     item.append(button);
     return item;
   }));
+  fitAmounts();
 }
 
 // Eén formulier voor inkomsten en uitgaven.
