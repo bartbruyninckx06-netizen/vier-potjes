@@ -335,6 +335,8 @@ function drawPicker() {
   $('color-knob').style.background = hex;
   $('color-hue').value = Math.round(h);
   $('color-code').textContent = hex.toUpperCase();
+  $('color-after').style.background = hex;
+  $('color-after').style.color = textOn(hex);
   $('color-field').setAttribute('aria-valuenow', Math.round(s * 100));
   $('color-field').setAttribute('aria-valuetext', `felheid ${Math.round(s * 100)}%, helderheid ${Math.round(v * 100)}%`);
   showColor(hex);
@@ -342,6 +344,12 @@ function drawPicker() {
 function openPicker(old = null) {
   picker = {old, ...hexToHsv(old ?? currentColor)};
   $('color-title').textContent = old ? 'Kleur aanpassen' : 'Nieuwe kleur';
+  // Alleen bij aanpassen is er een vorige kleur om mee te vergelijken.
+  $('color-compare').hidden = !old;
+  if (old) {
+    $('color-before').style.background = old;
+    $('color-before').style.color = textOn(old);
+  }
   drawPicker();
   $('color-dialog').showModal();
 }
@@ -369,6 +377,7 @@ $('color-field').addEventListener('keydown', event => {
 });
 $('color-hue').addEventListener('input', () => { picker.h = Number($('color-hue').value); drawPicker(); });
 $('color-own').addEventListener('click', () => openPicker());
+$('color-before').addEventListener('click', () => { picker = {old: picker.old, ...hexToHsv(picker.old)}; drawPicker(); });
 $('color-cancel').addEventListener('click', () => $('color-dialog').close());
 // Zonder vinkje sluiten (kruisje of Escape) zet de vorige kleur terug.
 $('color-dialog').addEventListener('close', () => showColor(currentColor));
