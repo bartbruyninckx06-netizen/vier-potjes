@@ -18,7 +18,7 @@ test('verwijderd potje blijft zichtbaar zolang er geld in zit', () => {
   const settings = replacePots(DEFAULT_SETTINGS, two);
   const rows = potRows([old], settings);
   assert.deepEqual(rows.map(r => r.name), ['Sparen', 'Rest', 'Essentials', 'Growth', 'Stability', 'Fun money']);
-  assert.deepEqual(rows.map(r => r.percent), [0, 0, 50, 25, 15, 10]);
+  assert.deepEqual(rows.map(r => r.percent), [null, null, 50, 25, 15, 10]);
   assert.deepEqual(potRows([], settings).map(r => [r.name, r.percent]), [['Sparen', 70], ['Rest', 30]]);
 });
 test('gemengde percentages tonen geen percentage', () => {

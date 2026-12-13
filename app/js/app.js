@@ -6,7 +6,7 @@ const $ = id => document.getElementById(id);
 const NO_CONNECTION = 'Open deze pagina via claude.ai en log in.';
 const SLOW_MS = 10000;
 
-const state = {entries: [], settings: DEFAULT_SETTINGS, settingsBroken: false, draft: [], ready: false, month: todayISO().slice(0, 7), editing: null, pending: null};
+const state = {entries: [], settings: DEFAULT_SETTINGS, settingsBroken: false, draft: [], busy: false, ready: false, month: todayISO().slice(0, 7), editing: null, pending: null};
 let store = null;
 let downloads = null;
 
@@ -36,7 +36,8 @@ function renderTotals(entries, incomeNode, potsNode) {
 }
 
 // Met onleesbare instellingen zou een nieuwe inkomst de verkeerde verdeling krijgen.
-const editable = () => state.ready && !state.settingsBroken;
+// Tijdens het bewaren van de potjes mag er niets anders geschreven worden.
+const editable = () => state.ready && !state.settingsBroken && !state.busy;
 const currentParts = () => state.settings.pots.map(({id, percent}) => ({id, percent}));
 
 function render() {
@@ -60,7 +61,8 @@ function render() {
   }));
   $('empty').hidden = !state.ready || inMonth.length > 0;
   $('add').disabled = $('edit-pots').disabled = $('export').disabled = !editable();
-  $('import').disabled = !state.ready;
+  $('import').disabled = !state.ready || state.busy;
+  $('busy').hidden = !state.busy;
 }
 
 // Elk geopend formulier krijgt een nummer, zodat een trage bewaaractie weet of haar formulier er nog is.
@@ -149,7 +151,7 @@ $('file').addEventListener('change', async () => {
   $('backup-message').textContent = state.pending ? '' : 'Dit bestand is geen geldige reservekopie.';
   if (!state.pending) return;
   const {entries, settings} = state.pending;
-  $('import-question').textContent = `${entries.length} inkomsten terugzetten? Bestaande inkomsten blijven staan.`
+  $('import-question').textContent = `${entries.length} inkomsten terugzetten? Er wordt niets gewist; inkomsten die al bestaan worden overschreven met die uit het bestand.`
     + (settings ? ' De potjes uit het bestand vervangen je huidige potjes.' : '');
   $('import-dialog').showModal();
 });
@@ -227,8 +229,15 @@ async function applyPots(rewriteAll) {
   const buttons = ['pots-save', 'scope-new', 'scope-all', 'scope-yes', 'scope-no'].map($);
   buttons.forEach(b => { b.disabled = true; });
   $('pots-message').textContent = '';
+  state.busy = true;
+  render();
   let done = 0;
   try {
+    // Vooraf de namen van nieuwe potjes vastleggen, zodat een halve herverdeling leesbaar blijft.
+    if (entries.length > 0) {
+      await store.putSettings(replacePots(state.settings, state.settings.pots,
+        Object.fromEntries(pots.map(p => [p.id, p.name.trim()]))));
+    }
     // Eerst de inkomsten, dan pas de potjes: mislukt het, dan komt bij opnieuw proberen dezelfde vraag terug.
     for (const entry of entries) {
       await store.put({...entry, parts});
@@ -240,8 +249,12 @@ async function applyPots(rewriteAll) {
     const message = rewriteAll
       ? `Bewaren is niet gelukt: ${done} van ${entries.length} inkomsten zijn al opnieuw verdeeld. Probeer het opnieuw.`
       : 'Bewaren van de potjes is niet gelukt.';
-    $(stillOpen() ? 'pots-message' : 'save-failure').textContent = message;
+    // Een halve herverdeling moet ook na het sluiten van het venster zichtbaar blijven.
+    if (stillOpen()) $('pots-message').textContent = message;
+    if (rewriteAll || !stillOpen()) $('save-failure').textContent = message;
   } finally {
+    state.busy = false;
+    render();
     if (number === potsNumber) buttons.forEach(b => { b.disabled = false; });
   }
 }

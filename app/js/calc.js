@@ -43,7 +43,8 @@ export function potRows(entries, settings) {
   const ids = [...current.keys(), ...Object.keys(pots).filter(id => !current.has(id) && pots[id] > 0)];
   return ids.map(id => {
     const shares = new Set(entries.map(e => (e.parts ?? DEFAULT_PARTS).find(p => p.id === id)?.percent ?? 0));
-    const percent = shares.size === 0 ? current.get(id).percent : shares.size === 1 ? [...shares][0] : null;
+    // Een potje dat in geen enkele inkomst van de periode voorkomt, krijgt geen "0%".
+    const percent = shares.size === 0 ? current.get(id).percent : shares.size === 1 ? [...shares][0] || null : null;
     return {id, name: current.get(id)?.name ?? settings.oldNames[id] ?? 'Verwijderd potje', percent, cents: pots[id] ?? 0};
   });
 }
